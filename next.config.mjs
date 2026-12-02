@@ -42,6 +42,10 @@ const nextConfig = {
       // Duplicate URLs for the blog index (the static file and the rewrite both match).
       { source: '/blog/index', destination: '/blog', permanent: true },
       { source: '/blog/index.html', destination: '/blog', permanent: true },
+      // Pages removed in the 2026 redesign (no keyword of their own); send visitors and links to the closest page.
+      { source: '/reviews', destination: '/', permanent: true },
+      { source: '/travel-styles', destination: '/tours', permanent: true },
+      { source: '/travel-style/friends', destination: '/offers/group-tour-packages-from-delhi', permanent: true },
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'rangrezholidays.com' }],

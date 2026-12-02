@@ -92,7 +92,7 @@ export const TravelStyleDetailPage: React.FC = () => {
               Home
             </Link>
             <span>/</span>
-            <Link href="/travel-styles" className="hover:text-[#4A0E35] transition-colors">
+            <Link href="/tours" className="hover:text-[#4A0E35] transition-colors">
               Travel Styles
             </Link>
             <span>/</span>
@@ -100,7 +100,7 @@ export const TravelStyleDetailPage: React.FC = () => {
           </div>
 
           <Link
-            href="/travel-styles"
+            href="/tours"
             className="hidden sm:inline-flex items-center gap-1 font-bold text-[#F05A28] hover:underline text-xs"
           >
             <ArrowLeft className="w-3.5 h-3.5" />

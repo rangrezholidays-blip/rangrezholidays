@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
+import { Fraunces, Instrument_Sans } from 'next/font/google';
 import './globals.css';
 import { AppShell } from '@/components/AppShell';
 import { SITE_URL } from '@/data/seoData';
@@ -15,6 +16,10 @@ import {
   TWITTER_TITLE,
   TWITTER_DESCRIPTION,
 } from '@/lib/site';
+
+// Headings: Fraunces (soft optical serif). Text, forms and buttons: Instrument Sans.
+const display = Fraunces({ subsets: ['latin'], axes: ['opsz', 'SOFT'], variable: '--font-display', display: 'swap' });
+const text = Instrument_Sans({ subsets: ['latin'], variable: '--font-text', display: 'swap' });
 
 const GA_ID = 'G-KES3CGYSTR';
 const GTM_ID = 'GTM-MH89Z7D6';
@@ -69,15 +74,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${display.variable} ${text.variable}`}>
       <head>
-        {/* Google Fonts */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
 
         {/* Schema.org JSON-LD: TravelAgency + WebSite on every page. The homepage FAQPage
             block is emitted only on the homepage (src/app/page.tsx), where those Q&As are shown. */}

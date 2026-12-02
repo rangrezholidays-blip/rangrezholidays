@@ -62,7 +62,7 @@ const NAV: NavItem[] = [
         links: [
           { href: '/travel-style/family', label: 'Family holidays' },
           { href: '/travel-style/honeymoon', label: 'Honeymoon' },
-          { href: '/travel-style/friends', label: 'Friends and groups' },
+          { href: '/offers/group-tour-packages-from-delhi', label: 'Group tours' },
           { href: '/travel-style/solo', label: 'Solo travel' },
           { href: '/travel-style/corporate', label: 'Corporate trips' },
           { href: '/india-tours-from-uk', label: 'Travelling from the UK' },
@@ -71,7 +71,6 @@ const NAV: NavItem[] = [
     ],
   },
   { label: 'Taxi', href: '/taxi', match: ['/taxi', '/tempo-traveller'] },
-  { label: 'Reviews', href: '/reviews', match: ['/reviews'] },
   {
     label: 'Offers',
     href: '/offers',

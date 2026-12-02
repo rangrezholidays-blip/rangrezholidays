@@ -24,12 +24,11 @@ MENUS = [
         ("Travel styles", [
             ("/travel-style/family", "Family holidays", ""),
             ("/travel-style/honeymoon", "Honeymoon", ""),
-            ("/travel-style/friends", "Friends and groups", ""),
+            ("/offers/group-tour-packages-from-delhi", "Group tours", ""),
             ("/travel-style/solo", "Solo travel", ""),
             ("/travel-style/corporate", "Corporate trips", ""),
             ("/india-tours-from-uk", "Travelling from the UK", "")])]),
     ("Taxi", "/taxi", None),
-    ("Reviews", "/reviews", None),
     ("Offers", "/offers", [("Current offers", [
         ("/offers/new-year-tour-offer", "New Year offer", "25% off"),
         ("/offers/group-tour-packages-from-delhi", "Group and family deal", "Group rates"),

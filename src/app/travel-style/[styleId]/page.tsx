@@ -8,7 +8,8 @@ import { buildMetadata } from '@/lib/metadata';
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return TRAVEL_STYLES_DATA.map((item) => ({ styleId: item.id }));
+  // 'friends' has no keyword of its own; it redirects to the group-tour offer (next.config.mjs).
+  return TRAVEL_STYLES_DATA.filter((item) => item.id !== 'friends').map((item) => ({ styleId: item.id }));
 }
 
 export async function generateMetadata({

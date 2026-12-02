@@ -116,7 +116,6 @@ export const OFFERS: Offer[] = [
     extraLinks: [
       { href: '/tempo-traveller-on-rent-delhi', label: 'Tempo Traveller on rent in Delhi' },
       { href: '/travel-style/family', label: 'Family holidays' },
-      { href: '/travel-style/friends', label: 'Trips with friends' },
     ],
     terms: ['Group rates depend on group size, dates and vehicle and are confirmed in writing on your quote.'],
     faq: [

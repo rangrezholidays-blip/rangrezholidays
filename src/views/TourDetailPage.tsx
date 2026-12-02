@@ -29,7 +29,7 @@ import {
 } from 'lucide-react';
 import { TOUR_PACKAGES } from '../data/toursData';
 import { TAXI_FLEET } from '../data/taxiData';
-import { CUSTOMER_REVIEWS } from '../data/reviewsAndReelsData';
+import { LeadForm } from '../components/LeadForm';
 import { useApp } from '../lib/app-context';
 import { SITE_URL } from '../data/seoData';
 
@@ -72,8 +72,6 @@ export const TourDetailPage: React.FC = () => {
   ).slice(0, 2);
 
   // Filter relevant customer reviews
-  const relevantReviews = CUSTOMER_REVIEWS.slice(0, 3);
-
   const tourUrl = `${SITE_URL}/tour/${tour.id}`;
   const hasOwnVideo = Boolean(tour.videoUrl);
   const tourLd = {
@@ -615,68 +613,25 @@ export const TourDetailPage: React.FC = () => {
 
           {/* Sidebar / Sticky Booking & Concierge */}
           <div className="lg:col-span-4 space-y-6">
-            {/* Quick Inquiry Sticky Box */}
-            <div className="bg-white rounded-3xl p-6 border border-[#EADBDF] shadow-lg sticky top-24 space-y-6">
-              <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[#F05A28] uppercase tracking-wider">
-                  Bespoke Departure
-                </span>
-                <h3 className="font-serif text-xl font-bold text-[#4A0E35]">
-                  Plan Your Experience
-                </h3>
-                <p className="text-xs text-[#735467]">
-                  Every trip is private and planned around your dates, hotel category, vehicle and group size. Send your dates for a free custom quote.
-                </p>
-              </div>
-
-              {/* Key Specs */}
-              <div className="space-y-3 pt-4 border-t border-[#F0E6EC] text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-[#735467] flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-[#F05A28]" />
-                    <span>Duration:</span>
-                  </span>
-                  <span className="font-bold text-[#4A0E35]">{tour.duration}</span>
+            {/* Inline enquiry: the visitor can send a request without opening a pop-up */}
+            <div className="sticky top-24 rounded-2xl border border-[#EADBDF] bg-white p-5 sm:p-6 shadow-[0_24px_60px_-30px_rgba(36,6,26,0.45)]">
+              <dl className="mb-5 grid grid-cols-2 gap-3 border-b border-[#F0E4E9] pb-5 text-sm">
+                <div>
+                  <dt className="text-[#735467]">Length</dt>
+                  <dd className="mt-0.5 font-semibold text-[#4A0E35]">{tour.duration.replace(/\s*\(.*\)/, '')}</dd>
                 </div>
-
-                <div className="flex items-center justify-between">
-                  <span className="text-[#735467] flex items-center gap-1.5">
-                    <Car className="w-4 h-4 text-[#F05A28]" />
-                    <span>Vehicle:</span>
-                  </span>
-                  <span className="font-bold text-[#4A0E35]">AC Sedan / Innova / Tempo</span>
+                <div>
+                  <dt className="text-[#735467]">Car</dt>
+                  <dd className="mt-0.5 font-semibold text-[#4A0E35]">Private, with driver</dd>
                 </div>
-
-                <div className="flex items-center justify-between">
-                  <span className="text-[#735467] flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-[#FFA000]" />
-                    <span>Safety:</span>
-                  </span>
-                  <span className="font-bold text-emerald-700">Verified Chauffeur</span>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="space-y-3 pt-4 border-t border-[#F0E6EC]">
-                <button
-                  type="button"
-                  onClick={() => onOpenBooking(tour.title)}
-                  className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#F05A28] to-[#FFA000] hover:brightness-110 text-[#24061A] text-xs font-bold shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Calendar className="w-4 h-4" />
-                  <span>Enquire Now – Get a Quote</span>
-                </button>
-
-                <a
-                  href={`https://wa.me/918527221039?text=Namaste%2C%20I%20would%20like%20to%20inquire%20about%20${encodeURIComponent(tour.title)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  <span>Instant WhatsApp Assistance</span>
-                </a>
-              </div>
+              </dl>
+              <LeadForm
+                tone="plain"
+                source={`Tour page: ${tour.id}`}
+                trip={tour.title}
+                title="Get this plan for your dates"
+                note="Private tour, changed to suit you. We reply on WhatsApp with the plan and a quote, usually the same day."
+              />
             </div>
           </div>
         </div>

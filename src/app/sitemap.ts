@@ -52,8 +52,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/taxi'),
     page('/tempo-traveller-on-rent-delhi'),
     page('/destinations'),
-    page('/travel-styles'),
-    page('/reviews'),
     page('/contact'),
     page('/offers'),
     page('/india-tours-from-uk'),
@@ -61,7 +59,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...OFFERS.map((o) => page(`/offers/${o.id}`)),
     ...TOUR_PACKAGES.map((t) => page(`/tour/${t.id}`)),
     ...DESTINATIONS_DATA.map((d) => page(`/destination/${d.id}`)),
-    ...TRAVEL_STYLES_DATA.map((s) => page(`/travel-style/${s.id}`)),
+    ...TRAVEL_STYLES_DATA.filter((s) => s.id !== 'friends').map((s) => page(`/travel-style/${s.id}`)),
     ...TAXI_ROUTES.map((r) => page(`/taxi/${r.id}`)),
     // German, French and Spanish pages (hreflang alternates are declared in each page's metadata).
     ...FOREIGN_LOCALES.flatMap((l) => [page(`/${l}`), ...TRANSLATED_TOUR_IDS.map((id) => page(`/${l}/tour/${id}`))]),

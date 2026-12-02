@@ -14,9 +14,9 @@ export interface SeoEntry {
 // ---- Static pages ----
 export const STATIC_SEO: Record<string, SeoEntry> = {
   home: {
-    title: 'Private India Tours & Delhi Taxi Service | Rangrez Holidays',
+    title: 'Tour Packages from Delhi: Private India Tours | Rangrez Holidays',
     description:
-      'Golden Triangle, Rajasthan, Himachal and Char Dham private tours from Delhi with your own driver, plus outstation taxis and Tempo Travellers. Enquire now.',
+      'Private tour packages from Delhi with your own car and driver: Golden Triangle, same-day Taj Mahal, Rajasthan, Char Dham and Himachal. Get a free plan today.',
     path: '/',
   },
   tours: {
@@ -37,23 +37,11 @@ export const STATIC_SEO: Record<string, SeoEntry> = {
       'Taxi service in Delhi for airport transfers, local trips and outstation cabs to Agra, Jaipur, Haridwar, Shimla and Manali. Sedan, Innova, Tempo Traveller.',
     path: '/taxi',
   },
-  reviews: {
-    title: 'Customer Reviews & Traveler Stories | Rangrez Holidays',
-    description:
-      'Read real traveler experiences with Rangrez Holidays — private India tours, chauffeur service and Char Dham Yatra reviews from recent guests.',
-    path: '/reviews',
-  },
   contact: {
     title: 'Contact Us — Plan Your Custom India Trip | Rangrez',
     description:
       'Get in touch with Rangrez Holidays to plan a custom India tour or chauffeur taxi booking. Fast response via form, WhatsApp or phone.',
     path: '/contact',
-  },
-  travelStyles: {
-    title: 'Tours by Travel Style — Family, Honeymoon & More | Rangrez',
-    description:
-      "Find the right India trip for your travel style: family holidays, honeymoons, friends' road trips, solo travel, and corporate retreats.",
-    path: '/travel-styles',
   },
 };
 
