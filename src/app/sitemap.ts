@@ -1,3 +1,4 @@
+import { OFFERS } from '@/data/offersData';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { MetadataRoute } from 'next';
@@ -56,6 +57,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/contact'),
     page('/offers'),
     page('/india-tours-from-uk'),
+    page('/golden-triangle-tour-packages'),
+    ...OFFERS.map((o) => page(`/offers/${o.id}`)),
     ...TOUR_PACKAGES.map((t) => page(`/tour/${t.id}`)),
     ...DESTINATIONS_DATA.map((d) => page(`/destination/${d.id}`)),
     ...TRAVEL_STYLES_DATA.map((s) => page(`/travel-style/${s.id}`)),

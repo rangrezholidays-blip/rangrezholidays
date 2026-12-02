@@ -60,10 +60,28 @@ export const STATIC_SEO: Record<string, SeoEntry> = {
 // ---- Tour detail pages (/tour/:tourId) ----
 export const TOUR_SEO: Record<string, SeoEntry> = {
   'golden-triangle-classic': {
-    title: "Golden Triangle Tour India: 6-Day Private Package",
+    title: "Golden Triangle Tour 6 Days (5 Nights): Private Package",
     description:
       "Golden Triangle tour package: 6 days, 5 nights covering Delhi, Agra's Taj Mahal and Jaipur by private car with driver and local guides. Get a custom quote.",
     path: '/tour/golden-triangle-classic',
+  },
+  'golden-triangle-tour-3-days': {
+    title: 'Golden Triangle Tour 3 Days: Delhi, Agra, Jaipur | Rangrez',
+    description:
+      'Golden Triangle tour in 3 days and 2 nights: Delhi, the Taj Mahal and Agra Fort, and Jaipur’s Amber Fort by private car with driver and guides. Enquire now.',
+    path: '/tour/golden-triangle-tour-3-days',
+  },
+  'golden-triangle-tour-4-days': {
+    title: 'Golden Triangle Tour 4 Days (3 Nights) by Private Car',
+    description:
+      'A 4-day Golden Triangle tour: a night each in Delhi, Agra and Jaipur, Taj Mahal sunrise, Fatehpur Sikri and Amber Fort, with car, driver and guides. Enquire now.',
+    path: '/tour/golden-triangle-tour-4-days',
+  },
+  'golden-triangle-tour-4-nights-5-days': {
+    title: 'Golden Triangle Tour 4 Nights 5 Days | Delhi Agra Jaipur',
+    description:
+      'Golden Triangle tour 4 nights 5 days: Delhi, a night in Agra for the Taj at sunrise, and two nights in Jaipur, by private car with driver and guides. Enquire now.',
+    path: '/tour/golden-triangle-tour-4-nights-5-days',
   },
   'rajasthan-royal-heritage': {
     title: "Rajasthan Tour Package from Delhi: 10 Days by Private Car",

@@ -17,7 +17,11 @@ def meta(slug):
 
 def card(slug):
     h1, d, pill, read, _ = meta(slug)
-    return (f'<a class="card" href="/blog/{slug}"><span class="pill">{e(pill)}</span><h3>{e(h1)}</h3>'
+    t = (BLOG / f"{slug}.html").read_text(encoding="utf-8")
+    img = re.search(r'property="og:image" content="([^"]+)"', t).group(1).replace("w=1200", "w=640")
+    alt = re.search(r'<img src="[^"]+" alt="([^"]*)"', t[t.index("<article>"):])
+    tag = f'<img class="card-img" src="{img}" alt="{alt.group(1) if alt else ""}" width="640" height="400" loading="lazy">'
+    return (f'<a class="card" href="/blog/{slug}">{tag}<span class="pill">{e(pill)}</span><h3>{e(h1)}</h3>'
             f'<p>{e(d)}</p><span class="more">Read guide · {read} min →</span></a>')
 
 

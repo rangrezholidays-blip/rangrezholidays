@@ -136,6 +136,22 @@ Semrush volumes pulled 2 Dec 2026 (IN / US / UK).
 
 **Blog interlinking:** every post's "Related guides" block is generated from one topic map (planning, Agra, Delhi/Jaipur, Rajasthan, Uttarakhand, Himachal, Hinglish). When adding a post, add it to the map and to 3–5 existing posts' lists.
 
+### F. Golden Triangle lengths and offer pages (added 2 Dec 2026)
+
+| Primary keyword | Vol (IN / US / UK) | KD | Owner URL |
+|---|---|---|---|
+| golden triangle tour package / golden triangle india tour packages / golden triangle holidays | 1,000 / 110 / 40 · 140 US · 320 UK | 16–32 | `/golden-triangle-tour-packages` (comparison hub) |
+| golden triangle tour 3 days | 390 / 170 / 20 | 30–43 | `/tour/golden-triangle-tour-3-days` |
+| golden triangle tour 4 days | 140 US | 11 | `/tour/golden-triangle-tour-4-days` |
+| golden triangle tour 4 nights 5 days / 5 days | 170 · 390 IN | 8–15 | `/tour/golden-triangle-tour-4-nights-5-days` |
+| (6 days) | — | — | `/tour/golden-triangle-classic` (retitled "6 Days") |
+| new year tour packages | 210 IN | 11 | `/offers/new-year-tour-offer` (25% off all tours and taxi; book by 31 Dec 2026) |
+| group tour packages from delhi | 590 IN | 20 | `/offers/group-tour-packages-from-delhi` |
+| delhi airport pickup | 110 IN | 30 | `/offers/free-delhi-airport-pickup` |
+| honeymoon package offer / early bird tour offer | — | — | `/offers/honeymoon-package-offer`, `/offers/early-bird-tour-offer` |
+
+**After 31 Dec 2026:** take the New Year strip out of the header (Navbar + `docs/seo/blog-tools/blog_header.py`) and update or retire the New Year offer page.
+
 ### Cannibalisation fixes (existing blog posts)
 
 | Post | Was competing with | Now targets |

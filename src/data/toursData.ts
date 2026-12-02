@@ -1,4 +1,5 @@
 import { TourPackage } from '../types';
+import { GOLDEN_TRIANGLE_VARIANTS } from './goldenTriangleTours';
 
 export const TOUR_PACKAGES: TourPackage[] = [
   {
@@ -142,6 +143,7 @@ export const TOUR_PACKAGES: TourPackage[] = [
       },
     ],
   },
+  ...GOLDEN_TRIANGLE_VARIANTS,
   {
     id: 'rajasthan-royal-heritage',
     title: 'Grand Rajasthan Royalty & Desert Haveli Expedition',
