@@ -31,6 +31,7 @@ import { TOUR_PACKAGES } from '../data/toursData';
 import { TAXI_FLEET } from '../data/taxiData';
 import { CUSTOMER_REVIEWS } from '../data/reviewsAndReelsData';
 import { useApp } from '../lib/app-context';
+import { SITE_URL } from '../data/seoData';
 
 export const TourDetailPage: React.FC = () => {
   const { onOpenBooking } = useApp();
@@ -73,6 +74,54 @@ export const TourDetailPage: React.FC = () => {
   // Filter relevant customer reviews
   const relevantReviews = CUSTOMER_REVIEWS.slice(0, 3);
 
+  const tourUrl = `${SITE_URL}/tour/${tour.id}`;
+  const hasOwnVideo = Boolean(tour.videoUrl);
+  const tourLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'TouristTrip',
+        '@id': `${tourUrl}#trip`,
+        name: tour.title,
+        description: tour.overview,
+        url: tourUrl,
+        image: [tour.heroImage, ...(tour.gallery || [])].slice(0, 4),
+        touristType: tour.travelStyles?.length ? tour.travelStyles : undefined,
+        itinerary: {
+          '@type': 'ItemList',
+          numberOfItems: tour.itinerary.length,
+          itemListElement: tour.itinerary.map((d) => ({
+            '@type': 'ListItem',
+            position: d.day,
+            name: `Day ${d.day}: ${d.title}`,
+            description: d.description,
+          })),
+        },
+        provider: { '@id': `${SITE_URL}/#organization` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Tour Packages', item: `${SITE_URL}/tours` },
+          { '@type': 'ListItem', position: 3, name: tour.title, item: tourUrl },
+        ],
+      },
+      ...(tour.faq && tour.faq.length
+        ? [
+            {
+              '@type': 'FAQPage',
+              mainEntity: tour.faq.map((f) => ({
+                '@type': 'Question',
+                name: f.question,
+                acceptedAnswer: { '@type': 'Answer', text: f.answer },
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
+
   const handleShare = () => {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(window.location.href);
@@ -84,6 +133,10 @@ export const TourDetailPage: React.FC = () => {
 
   return (
     <div className="bg-[#FAF7F5] min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(tourLd) }}
+      />
 
       {/* Breadcrumbs */}
       <div className="bg-white border-b border-[#EADBDF] py-3 px-4 sm:px-6 lg:px-8">
@@ -168,10 +221,11 @@ export const TourDetailPage: React.FC = () => {
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#F05A28] to-[#FFA000] hover:brightness-110 text-[#24061A] text-xs font-bold shadow-lg transition-all cursor-pointer"
               >
                 <Calendar className="w-4 h-4" />
-                <span>Inquire & Customize This Tour</span>
+                <span>Enquire Now – Free Custom Quote</span>
               </button>
 
               {/* Video Teaser Button */}
+              {hasOwnVideo && (
               <button
                 type="button"
                 onClick={() => setShowVideoModal(true)}
@@ -180,6 +234,7 @@ export const TourDetailPage: React.FC = () => {
                 <Play className="w-4 h-4 fill-white text-white" />
                 <span>Watch Itinerary Video</span>
               </button>
+              )}
 
               <a
                 href={`https://wa.me/918527221039?text=Namaste%20Rangrez%20Holidays%2C%20I%20am%20interested%20in%20${encodeURIComponent(tour.title)}%20(${encodeURIComponent(tour.duration)}).%20Please%20share%20details.`}
@@ -269,7 +324,8 @@ export const TourDetailPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Cinematic Tour Video Preview Teaser Box */}
+            {/* Cinematic Tour Video Preview Teaser Box (only when this tour has its own video) */}
+            {hasOwnVideo && (
             <div className="bg-gradient-to-br from-[#24061A] to-[#3B0827] rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
               <div className="absolute right-0 top-0 bottom-0 w-1/2 opacity-20 hidden md:block">
                 <img
@@ -288,7 +344,7 @@ export const TourDetailPage: React.FC = () => {
                   Experience {tour.title} on Video
                 </h3>
                 <p className="text-xs text-white/80 leading-relaxed mb-5">
-                  Watch our 60-second drone and ground teaser capturing the monuments, royal chauffeur drives, and local flavors included in this itinerary.
+                  A short video of the route, the monuments and the drive on this itinerary.
                 </p>
                 <button
                   type="button"
@@ -300,6 +356,7 @@ export const TourDetailPage: React.FC = () => {
                 </button>
               </div>
             </div>
+            )}
 
             {/* Comprehensive Day-by-Day Itinerary WITH PHOTOS */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EADBDF] shadow-md">
@@ -309,7 +366,9 @@ export const TourDetailPage: React.FC = () => {
                     Day-by-Day Detailed Itinerary & Attractions
                   </h2>
                   <p className="text-xs text-[#735467] mt-1">
-                    {tour.itinerary.length} Days of expertly scheduled cultural immersion with landmark photography
+                    {tour.itinerary.length === 1
+                      ? 'Full-day plan with timings, stops and sights'
+                      : `${tour.itinerary.length}-day plan with overnight stays, stops and sights`}
                   </p>
                 </div>
 
@@ -337,10 +396,13 @@ export const TourDetailPage: React.FC = () => {
 
               {/* Active Day Detail Display with Image Showcase */}
               {tour.itinerary.map((item) => {
-                if (item.day !== activeDay) return null;
-
+                // Every day is rendered into the HTML so search engines and AI crawlers see the
+                // full itinerary; inactive days are only hidden with CSS.
                 return (
-                  <div key={item.day} className="animate-fadeIn space-y-6">
+                  <div
+                    key={item.day}
+                    className={item.day === activeDay ? 'animate-fadeIn space-y-6' : 'hidden'}
+                  >
                     {/* Header */}
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#F0E6EC]">
                       <div className="flex items-center gap-2.5">
@@ -509,6 +571,46 @@ export const TourDetailPage: React.FC = () => {
                 </ul>
               </div>
             </div>
+
+            {/* Page-specific FAQs (also emitted as FAQPage JSON-LD above) */}
+            {tour.faq && tour.faq.length > 0 && (
+              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EADBDF] shadow-md">
+                <h2 className="font-serif text-2xl font-bold text-[#4A0E35] mb-5">
+                  {tour.title}: Frequently Asked Questions
+                </h2>
+                <div className="space-y-3">
+                  {tour.faq.map((f, i) => (
+                    <details
+                      key={i}
+                      className="group rounded-2xl border border-[#F0E6EC] bg-[#FAF4F8] p-4"
+                      open={i === 0}
+                    >
+                      <summary className="cursor-pointer list-none flex items-start justify-between gap-3">
+                        <h3 className="text-sm font-bold text-[#4A0E35]">{f.question}</h3>
+                        <ChevronRight className="w-4 h-4 shrink-0 mt-0.5 text-[#F05A28] transition-transform group-open:rotate-90" />
+                      </summary>
+                      <p className="mt-3 text-xs sm:text-sm text-[#4E3143] leading-relaxed">{f.answer}</p>
+                    </details>
+                  ))}
+                </div>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onOpenBooking(tour.title)}
+                    className="inline-flex items-center gap-2 min-h-[44px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#F05A28] to-[#FFA000] text-[#24061A] text-xs font-bold shadow-md hover:brightness-110 cursor-pointer"
+                  >
+                    <Calendar className="w-4 h-4" />
+                    <span>Enquire Now</span>
+                  </button>
+                  <a
+                    href="tel:+918527221039"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-5 py-3 rounded-xl border border-[#EADBDF] bg-white text-[#4A0E35] text-xs font-bold hover:bg-[#FAF4F8]"
+                  >
+                    <span>Call +91 85272 21039</span>
+                  </a>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Sidebar / Sticky Booking & Concierge */}
@@ -523,7 +625,7 @@ export const TourDetailPage: React.FC = () => {
                   Plan Your Experience
                 </h3>
                 <p className="text-xs text-[#735467]">
-                  Pricing tailored to your travel dates, vehicle selection, and party size. Zero hidden fees.
+                  Every trip is private and planned around your dates, hotel category, vehicle and group size. Send your dates for a free custom quote.
                 </p>
               </div>
 
@@ -562,7 +664,7 @@ export const TourDetailPage: React.FC = () => {
                   className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#F05A28] to-[#FFA000] hover:brightness-110 text-[#24061A] text-xs font-bold shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Calendar className="w-4 h-4" />
-                  <span>Check Availability & Quote</span>
+                  <span>Enquire Now – Get a Quote</span>
                 </button>
 
                 <a
@@ -581,7 +683,7 @@ export const TourDetailPage: React.FC = () => {
       </div>
 
       {/* Cinematic Video Player Modal */}
-      {showVideoModal && (
+      {showVideoModal && hasOwnVideo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
           <div className="relative bg-[#1A0512] rounded-3xl overflow-hidden max-w-3xl w-full shadow-2xl border border-white/20">
             {/* Modal Header */}
@@ -611,7 +713,7 @@ export const TourDetailPage: React.FC = () => {
             {/* Video Player */}
             <div className="aspect-video w-full bg-black relative">
               <video
-                src={tour.videoUrl || 'https://cdn.pixabay.com/video/2020/05/25/40149-424754746_large.mp4'}
+                src={tour.videoUrl}
                 poster={tour.heroImage}
                 autoPlay
                 controls

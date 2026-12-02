@@ -28,7 +28,10 @@ import { SITE_URL } from '../data/seoData';
 // Any destination not listed here keeps its plain name as the h1.
 const H1_OVERRIDES: Record<string, string> = {
   rajasthan: 'Rajasthan Tour Packages',
-  agra: 'Taj Mahal & Agra Tour Packages',
+  agra: 'Agra Tour Packages & Taj Mahal Tours',
+  delhi: 'Delhi Tour Packages & Sightseeing',
+  uttarakhand: 'Uttarakhand Tour Packages & Char Dham Yatra',
+  himachal: 'Himachal Tour Packages: Shimla, Manali & Spiti',
 };
 
 export const DestinationDetailPage: React.FC = () => {

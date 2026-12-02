@@ -21,6 +21,8 @@ export const TourPackagesSection: React.FC<TourPackagesSectionProps> = ({
     { id: 'golden-triangle', label: 'Golden Triangle' },
     { id: 'rajasthan', label: 'Rajasthan Royal Heritage' },
     { id: 'char-dham', label: 'Char Dham Yatra' },
+    { id: 'uttarakhand', label: 'Uttarakhand Hills' },
+    { id: 'himachal', label: 'Himachal Pradesh' },
     { id: 'same-day', label: 'Same Day Express' },
   ];
 

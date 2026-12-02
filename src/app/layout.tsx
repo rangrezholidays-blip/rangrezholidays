@@ -79,8 +79,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
 
-        {/* Schema.org JSON-LD: TravelAgency, WebSite, FAQPage */}
-        {schemaOrg.map((schema, i) => (
+        {/* Schema.org JSON-LD: TravelAgency + WebSite on every page. The homepage FAQPage
+            block is emitted only on the homepage (src/app/page.tsx), where those Q&As are shown. */}
+        {schemaOrg.filter((s) => s['@type'] !== 'FAQPage').map((schema, i) => (
           <script
             key={i}
             type="application/ld+json"

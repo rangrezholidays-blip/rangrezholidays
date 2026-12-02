@@ -63,7 +63,7 @@ export const WhatsAppChatWidget: React.FC<WhatsAppChatWidgetProps> = ({ onOpenBo
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40">
+    <div className="fixed bottom-20 md:bottom-5 right-5 z-40">
       {/* Popover Window */}
       {isOpen && (
         <div className="mb-3 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-[#EADBDF] overflow-hidden flex flex-col animate-fadeIn">

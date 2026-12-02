@@ -216,7 +216,7 @@ export const AeoKnowledgeHub: React.FC<AeoKnowledgeHubProps> = ({ onOpenBooking 
         <div className="max-w-3xl mx-auto text-center mb-10">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFF5EE] text-[#F05A28] text-xs font-bold uppercase tracking-widest border border-[#F05A28]/20 mb-3 shadow-xs">
             <Bot className="w-4 h-4 text-[#F05A28]" />
-            <span>AI Search & Traveler Knowledge Hub</span>
+            <span>Traveller Questions</span>
           </div>
 
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#4A0E35] tracking-tight">
@@ -224,7 +224,7 @@ export const AeoKnowledgeHub: React.FC<AeoKnowledgeHubProps> = ({ onOpenBooking 
           </h2>
 
           <p className="mt-3 text-sm sm:text-base text-[#634857] leading-relaxed">
-            Direct, verified answers to top traveler queries asked across Google, ChatGPT, Perplexity, and Gemini for private India tours, chauffeur cabs, and temple yatras.
+            Straight answers to the questions travellers ask us most about private India tours, chauffeur cabs and temple yatras.
           </p>
         </div>
 
@@ -395,10 +395,10 @@ export const AeoKnowledgeHub: React.FC<AeoKnowledgeHubProps> = ({ onOpenBooking 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <span className="text-xs font-bold text-[#4A0E35] uppercase tracking-wider flex items-center gap-1.5">
               <Compass className="w-4 h-4 text-[#F05A28]" />
-              <span>Trending Search Keywords & Tour Circuits</span>
+              <span>Popular Trips & Routes</span>
             </span>
             <span className="text-[11px] text-[#87687B]">
-              Verified Google & AI Search Query Topics
+              Tap a trip to see answers
             </span>
           </div>
 
@@ -409,7 +409,7 @@ export const AeoKnowledgeHub: React.FC<AeoKnowledgeHubProps> = ({ onOpenBooking 
               'Delhi to Agra Cab with Driver',
               'Innova Crysta Rental Delhi',
               'Rajasthan Luxury Heritage Tour',
-              'Kedarnath Helicopter Package 2026',
+              'Kedarnath Helicopter Package 2027',
               'Private Chauffeur Tour India',
               'Delhi Airport T3 Pickup Taxi',
               'Udaipur Lake Palace Honeymoon',

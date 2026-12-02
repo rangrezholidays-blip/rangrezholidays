@@ -15,10 +15,33 @@ const nextConfig = {
     };
   },
 
+  // Basic security headers on every response; long cache for static media.
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+      {
+        // Only the self-hosted videos in /public; Next already caches its own /_next assets.
+        source: '/:file([a-z_]+\.mp4)',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
+      },
+    ];
+  },
+
   // Canonical host is www. Redirect the bare domain so Google only ever sees one version.
   // (Do NOT also configure Vercel to redirect www -> non-www, or you will create a loop.)
   async redirects() {
     return [
+      // Duplicate URLs for the blog index (the static file and the rewrite both match).
+      { source: '/blog/index', destination: '/blog', permanent: true },
+      { source: '/blog/index.html', destination: '/blog', permanent: true },
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'rangrezholidays.com' }],

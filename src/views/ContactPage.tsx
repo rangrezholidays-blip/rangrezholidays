@@ -187,7 +187,7 @@ export const ContactPage: React.FC = () => {
                       <input
                         type="tel"
                         required
-                        placeholder="+9185272 21039"
+                        placeholder="+91 XXXXX XXXXX"
                         value={formData.phone}
                         onChange={(e) =>
                           setFormData({ ...formData, phone: e.target.value })
@@ -356,7 +356,7 @@ export const ContactPage: React.FC = () => {
                     <div className="font-bold text-[#4A0E35]">Hotlines & Reservations</div>
                     <p className="text-[#735467] mt-0.5">
                       <a href="tel:+918527221039" className="hover:text-[#F05A28] font-semibold">
-                        +9185272 21039
+                        +91 85272 21039
                       </a>{' '}
                       (24x7 Priority Desk)
                     </p>
@@ -393,10 +393,6 @@ export const ContactPage: React.FC = () => {
 
               {/* Guarantees */}
               <div className="pt-4 border-t border-[#F0E6EC] space-y-2 text-xs text-[#523348]">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Ministry of Tourism Recognized Tour Operator</span>
-                </div>
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-[#FFA000] shrink-0" />
                   <span>30-Minute Guaranteed Response Window</span>

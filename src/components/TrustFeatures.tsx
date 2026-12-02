@@ -3,7 +3,6 @@
 import React from 'react';
 import {
   ShieldCheck,
-  Award,
   Clock,
   Car,
   HeartHandshake,
@@ -14,11 +13,6 @@ import {
 
 export const TrustFeatures: React.FC = () => {
   const trustPoints = [
-    {
-      icon: Award,
-      title: 'Ministry of Tourism Accredited',
-      desc: 'Official recognized inbound tour operator adhering to strict national tourism safety and ethical guidelines.',
-    },
     {
       icon: ShieldCheck,
       title: '100% Transparent Zero Hidden Fees',
@@ -88,14 +82,6 @@ export const TrustFeatures: React.FC = () => {
 
         {/* Credibility & Accreditation Strip */}
         <div className="mt-14 pt-8 border-t border-[#EADBDF] flex flex-wrap items-center justify-around gap-6 text-center text-xs text-[#735467]">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            <span className="font-semibold text-[#4A0E35]">Approved Tour Operator (Govt of India)</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            <span className="font-semibold text-[#4A0E35]">IATO & TAAI Allied Member</span>
-          </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             <span className="font-semibold text-[#4A0E35]">100% Commercial GPS Tourist Cabs</span>

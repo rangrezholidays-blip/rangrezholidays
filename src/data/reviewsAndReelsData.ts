@@ -32,7 +32,7 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     verifiedTrip: true,
     userPhotos: [
       'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?q=80&w=600&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1600100397608-f010f443b749?q=80&w=600&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?q=80&w=600&auto=format&fit=crop',
     ],
   },
   {
@@ -125,7 +125,7 @@ export const INSTA_REELS: InstaReel[] = [
     views: '340K',
     likes: '45.1K',
     thumbnail: 'https://images.unsplash.com/photo-1615836245337-f5b9b2303f10?q=80&w=800&auto=format&fit=crop',
-    videoUrl: 'delhi.mp4',
+    videoUrl: '/delhi.mp4',
     caption: 'Sipping saffron spiced tea while gliding past the illuminated arches of Jag Mandir Palace in Udaipur. Royalty reimagined by @rangrezholidays! 👑',
     tourTag: 'Udaipur Lake Tour',
   },

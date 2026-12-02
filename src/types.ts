@@ -1,7 +1,7 @@
 export interface TourPackage {
   id: string;
   title: string;
-  category: 'golden-triangle' | 'rajasthan' | 'char-dham' | 'same-day' | 'himachal' | 'luxury';
+  category: 'golden-triangle' | 'rajasthan' | 'char-dham' | 'uttarakhand' | 'same-day' | 'himachal' | 'luxury';
   duration: string;
   tagline: string;
   heroImage: string;

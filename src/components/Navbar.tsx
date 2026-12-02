@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Phone, MessageSquare, Menu, X, Calendar, Compass, ShieldCheck, ChevronDown, MapPin } from 'lucide-react';
 import { Logo } from './Logo';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface NavbarProps {
   onOpenBooking: () => void;
@@ -152,6 +153,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
             Guest Reviews & Reels
           </Link>
 
+          <Link
+            href="/offers"
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+              isActive('/offers')
+                ? 'text-[#F05A28] bg-[#FFF5EE]'
+                : 'text-[#4A0E35] hover:text-[#F05A28] hover:bg-[#FAF4F8]'
+            }`}
+          >
+            Offers
+          </Link>
+
           {/* Blog pages are standalone static HTML, so a plain anchor is used */}
           <a
             href="/blog"
@@ -193,6 +205,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
             <span>Plan / Inquire Now</span>
           </button>
         </div>
+
+        <LanguageSwitcher />
 
         {/* Mobile Hamburger Toggle */}
         <button
@@ -282,6 +296,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
               Guest Reviews & Reels
             </Link>
 
+            <Link
+              href="/offers"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`text-left px-4 py-2.5 rounded-xl text-xs font-bold transition-colors ${
+                isActive('/offers') ? 'bg-[#FFF5EE] text-[#F05A28]' : 'text-[#4A0E35] hover:bg-[#FAF4F8]'
+              }`}
+            >
+              Offers & Deals
+            </Link>
+
             <a
               href="/blog"
               className="text-left px-4 py-2.5 rounded-xl text-xs font-bold transition-colors text-[#4A0E35] hover:bg-[#FAF4F8]"
@@ -299,6 +323,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
               Custom Trip Planner & Contact
             </Link>
           </nav>
+
+          <div className="pt-3 border-t border-[#EADBDF]">
+            <LanguageSwitcher compact />
+          </div>
 
           <div className="pt-3 border-t border-[#EADBDF] space-y-2">
             <button

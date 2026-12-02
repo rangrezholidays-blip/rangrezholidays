@@ -7,11 +7,28 @@ import {
   Mail,
   MapPin,
   MessageSquare,
-  ShieldCheck,
   ArrowUp,
   Compass,
 } from "lucide-react";
 import logo from "../assets/white-logo.png";
+import { TAXI_ROUTES } from "../data/taxiRoutesData";
+
+// Hand-picked guides linked from every page (strongest internal-link signal on the site).
+const FOOTER_GUIDES: [string, string][] = [
+  ['best-time-to-visit-india', 'Best Time to Visit India 2027'],
+  ['best-places-to-visit-in-india-in-january', 'India in January'],
+  ['india-itinerary-2-weeks', '2-Week India Itinerary'],
+  ['golden-triangle-tour-itinerary', 'Golden Triangle Itinerary'],
+  ['same-day-agra-taj-mahal-tour-from-delhi', 'Same Day Agra Tour from Delhi'],
+  ['taj-mahal-tickets-timings', 'Taj Mahal Visiting Guide 2027'],
+  ['north-india-itinerary', 'North India Itinerary'],
+  ['private-car-with-driver-india', 'Hire a Car with Driver in India'],
+  ['delhi-me-ghumne-ki-jagah', 'Delhi me Ghumne ki Jagah'],
+  ['jaipur-me-ghumne-ki-jagah', 'Jaipur me Ghumne ki Jagah'],
+  ['char-dham-yatra-registration-2027', 'Char Dham Yatra Registration 2027'],
+  ['best-time-to-visit-kedarnath', 'Best Time to Visit Kedarnath'],
+  ['manali-me-ghumne-ki-jagah', 'Manali me Ghumne ki Jagah'],
+];
 
 interface FooterProps {
   onOpenBooking: () => void;
@@ -236,43 +253,52 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBooking }) => {
           </div>
         </div>
 
-        {/* Local GEO Chauffeur Hubs Strip for Local SEO */}
-        <div className="py-4 border-b border-white/10 text-[11px] text-white/50 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-semibold text-[#FFA000]">
-            Local GEO Service Hubs:
-          </span>
-          <span>Delhi NCR (Airport DEL T3 / Connaught Place / Gurugram)</span>
-          <span>•</span>
-          <span>Agra (Taj Mahal / Fatehabad Road)</span>
-          <span>•</span>
-          <span>Jaipur (Pink City / Amber)</span>
-          <span>•</span>
-          <span>Udaipur (Lake Pichola)</span>
-          <span>•</span>
-          <span>Jaisalmer (Thar Desert)</span>
-          <span>•</span>
-          <span>Uttarakhand (Haridwar / Rishikesh / Kedarnath Dham)</span>
-          <span>•</span>
-          <span>Himachal (Shimla / Manali)</span>
-          <span>•</span>
-          <span>Kashmir (Srinagar / Gulmarg)</span>
+        {/* Internal links: taxi routes and travel guides */}
+        <div className="py-5 border-b border-white/10 grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+          <div>
+            <div className="font-semibold text-[#FFA000] mb-2">Taxi Service from Delhi</div>
+            <ul className="flex flex-wrap gap-x-3 gap-y-1 text-white/70">
+              <li><Link href="/taxi" className="inline-block py-1 hover:text-white">Delhi Taxi Service</Link></li>
+              <li><Link href="/tempo-traveller-on-rent-delhi" className="inline-block py-1 hover:text-white">Tempo Traveller on Rent</Link></li>
+              <li><Link href="/offers" className="inline-block py-1 hover:text-white">Offers &amp; Deals</Link></li>
+              <li><Link href="/india-tours-from-uk" className="inline-block py-1 hover:text-white">India Tours from the UK</Link></li>
+              <li className="pt-1">
+                <Link href="/de" hrefLang="de" className="inline-block py-1 hover:text-white">Deutsch</Link>
+                {' · '}
+                <Link href="/fr" hrefLang="fr" className="inline-block py-1 hover:text-white">Français</Link>
+                {' · '}
+                <Link href="/es" hrefLang="es" className="inline-block py-1 hover:text-white">Español</Link>
+              </li>
+              {TAXI_ROUTES.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/taxi/${r.id}`} className="inline-block py-1 hover:text-white">
+                    {r.from} to {r.to} Taxi
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <div className="font-semibold text-[#FFA000] mb-2">Travel Guides</div>
+            <ul className="flex flex-wrap gap-x-3 gap-y-1 text-white/70">
+              {FOOTER_GUIDES.map(([slug, label]) => (
+                <li key={slug}>
+                  <a href={`/blog/${slug}`} className="inline-block py-1 hover:text-white">{label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* Bottom Sub-footer */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>
-              Approved by Ministry of Tourism, Govt. of India • IATO Accredited
-            </span>
-          </div>
 
           <div className="flex flex-wrap items-center gap-4">
             <a
               href="/#ai-travel-knowledge-hub"
               className="hover:text-[#FFA000] transition-colors"
             >
-              AI Travel Guide (FAQs)
+              Travel FAQs
             </a>
             <span>•</span>
             <a href="/blog" className="hover:text-white transition-colors">

@@ -14,27 +14,27 @@ export interface SeoEntry {
 // ---- Static pages ----
 export const STATIC_SEO: Record<string, SeoEntry> = {
   home: {
-    title: 'Rangrez Holidays | Private India Tours & Chauffeur Taxi',
+    title: 'Private India Tours & Delhi Taxi Service | Rangrez Holidays',
     description:
-      "Bespoke private tours across India — Golden Triangle, Rajasthan, Char Dham Yatra — plus a luxury chauffeur-driven taxi fleet. Plan your custom trip today.",
+      'Golden Triangle, Rajasthan, Himachal and Char Dham private tours from Delhi with your own driver, plus outstation taxis and Tempo Travellers. Enquire now.',
     path: '/',
   },
   tours: {
-    title: 'India Tour Packages | Golden Triangle & More | Rangrez',
+    title: 'India Tour Packages from Delhi | Private Tours | Rangrez',
     description:
-      'Browse private, customizable India tour packages: Golden Triangle, Rajasthan heritage, Char Dham Yatra, Himachal road trips, and same-day city excursions.',
+      'Private India tour packages from Delhi: Golden Triangle, Rajasthan, Jaisalmer, Udaipur, Char Dham, Rishikesh, Shimla Manali and Spiti. Get a free custom quote.',
     path: '/tours',
   },
   destinations: {
-    title: 'India Destinations We Cover | Rangrez Holidays',
+    title: 'North India Destinations & Travel Guides | Rangrez Holidays',
     description:
-      'Discover our core travel regions in India — Delhi, Agra, Rajasthan, Uttarakhand and Himachal Pradesh — each with curated private tour options.',
+      'Plan trips to Delhi, Agra, Rajasthan, Uttarakhand and Himachal Pradesh: top sights, best time to visit and private tour options with a driver. Enquire now.',
     path: '/destinations',
   },
   taxi: {
-    title: 'Luxury Chauffeur Taxi Rental India | Rangrez Holidays',
+    title: 'Taxi Service in Delhi & Outstation Cabs | Rangrez Holidays',
     description:
-      'Hire a private chauffeur-driven car in Delhi, Agra, Jaipur and beyond. Innova Crysta & luxury fleet, airport pickups, outstation trips, hourly rentals.',
+      'Taxi service in Delhi for airport transfers, local trips and outstation cabs to Agra, Jaipur, Haridwar, Shimla and Manali. Sedan, Innova, Tempo Traveller.',
     path: '/taxi',
   },
   reviews: {
@@ -60,91 +60,133 @@ export const STATIC_SEO: Record<string, SeoEntry> = {
 // ---- Tour detail pages (/tour/:tourId) ----
 export const TOUR_SEO: Record<string, SeoEntry> = {
   'golden-triangle-classic': {
-    title: 'Golden Triangle Tour (Delhi-Agra-Jaipur) | Rangrez',
+    title: "Golden Triangle Tour India: 6-Day Private Package",
     description:
-      "7-day private Golden Triangle tour: Delhi, Taj Mahal in Agra, and Jaipur's Amber Fort. Chauffeur-driven, 4-5 star stays, fully customizable.",
+      "Golden Triangle tour package: 6 days, 5 nights covering Delhi, Agra's Taj Mahal and Jaipur by private car with driver and local guides. Get a custom quote.",
     path: '/tour/golden-triangle-classic',
   },
   'rajasthan-royal-heritage': {
-    title: 'Rajasthan Tour Package 10 Days: Jaipur to Udaipur | Rangrez',
+    title: "Rajasthan Tour Package from Delhi: 10 Days by Private Car",
     description:
-      'Private Rajasthan tour through Jaipur, Jodhpur, Jaisalmer and Udaipur — desert havelis, forts, lakes, and luxury camping under the stars.',
+      "Rajasthan tour from Delhi in 10 days: Jaipur, Pushkar, Jodhpur, Jaisalmer desert camp, Ranakpur and Udaipur by private car and driver. Get a custom quote.",
     path: '/tour/rajasthan-royal-heritage',
   },
   'char-dham-yatra-sacred': {
-    title: 'Char Dham Yatra Package from Delhi | Rangrez Holidays',
+    title: "Char Dham Yatra Package from Delhi 2027 | 12 Days",
     description:
-      'Sacred Char Dham Yatra covering Yamunotri, Gangotri, Kedarnath and Badrinath. Private vehicle, helicopter option for Kedarnath, from Delhi.',
+      "Char Dham Yatra 2027 from Delhi: 12 days to Yamunotri, Gangotri, Kedarnath and Badrinath by private vehicle, with registration and heli help. Enquire now.",
     path: '/tour/char-dham-yatra-sacred',
   },
   'same-day-agra-taj-mahal': {
-    title: 'Same Day Agra Tour from Delhi by Car or Train | Rangrez',
+    title: "Same Day Agra Tour from Delhi by Car | Taj Mahal Day Trip",
     description:
-      'Same day Taj Mahal tour from Delhi by private car or Gatimaan Express train. Taj Mahal, Agra Fort, chauffeur-driven round trip, flexible timings.',
+      "Taj Mahal day trip from Delhi by private car: Taj Mahal, Agra Fort and Mehtab Bagh with a guide, Delhi NCR pickup and drop. Closed Fridays. Enquire now.",
     path: '/tour/same-day-agra-taj-mahal',
   },
   'same-day-delhi-heritage': {
-    title: 'Same Day Delhi Heritage Tour | Rangrez Holidays',
+    title: "Delhi Darshan by Car: Private Delhi Sightseeing Tour",
     description:
-      "8-hour private Delhi heritage tour covering Qutub Minar, Humayun's Tomb, Old Delhi and India Gate with a chauffeur-driven vehicle.",
+      "Delhi sightseeing tour by private car: Old Delhi rickshaw ride, Jama Masjid, India Gate, Humayun’s Tomb and Qutub Minar in 8-9 hours. Get a custom quote.",
     path: '/tour/same-day-delhi-heritage',
   },
   'same-day-jaipur-pink-city': {
-    title: 'Jaipur One Day Tour from Delhi by Car | Rangrez Holidays',
+    title: "Jaipur Day Trip from Delhi by Car | Private Tour",
     description:
-      "Private same-day excursion from Delhi to Jaipur's Pink City — Amber Fort, City Palace, chauffeur-driven, comfortable round trip.",
+      "Jaipur day trip from Delhi by private car via the expressway: Amber Fort, Hawa Mahal, City Palace and Jal Mahal, back in Delhi the same night. Enquire now.",
     path: '/tour/same-day-jaipur-pink-city',
   },
   'same-day-mathura-vrindavan': {
-    title: 'Same Day Mathura Vrindavan Tour | Rangrez Holidays',
+    title: "Mathura Vrindavan Tour Package: One Day Trip from Delhi",
     description:
-      'Private same-day Krishna darshan tour to Mathura and Vrindavan from Delhi — temples, chauffeur-driven comfort, flexible scheduling.',
+      "Mathura Vrindavan one day trip from Delhi by private car: Krishna Janmabhoomi, Dwarkadhish, Banke Bihari, ISKCON and Prem Mandir lighting. Get a custom quote.",
     path: '/tour/same-day-mathura-vrindavan',
   },
   'himachal-shimla-manali-delight': {
-    title: 'Shimla Manali Tour Package | Rangrez Holidays',
+    title: "Shimla Manali Tour Package from Delhi: 7 Days by Car",
     description:
-      'Private Himalayan road trip through Shimla, Kullu and Manali — mountain views, chauffeur-driven, cozy stays, custom itinerary options.',
+      "Shimla Manali tour package from Delhi: 7 days with Kufri, Kullu, Solang Valley, Atal Tunnel and Sissu by private car and hill driver. Get a custom quote.",
     path: '/tour/himachal-shimla-manali-delight',
   },
   'himachal-spiti-valley-adventure': {
-    title: 'Spiti Valley 4x4 Road Trip | Rangrez Holidays',
+    title: "Spiti Valley Tour Package: 8-Day Shimla to Manali Trip",
     description:
-      'High-altitude Spiti Valley adventure by private 4x4 — remote monasteries, dramatic landscapes, experienced mountain drivers.',
+      "Spiti Valley tour package: 8 days from Shimla via Kinnaur, Kaza, Key Monastery, Kunzum Pass and Chandratal to Manali by private SUV. Get a custom quote.",
     path: '/tour/himachal-spiti-valley-adventure',
+  },
+  'jaisalmer-desert-safari': {
+    title: "Jaisalmer Tour Package: 4 Days with Desert Camp",
+    description:
+      "Jaisalmer tour package, 4 days: Jaisalmer Fort, Patwon ki Haveli, Kuldhara and a night at a Sam or Khuri dune camp with camel ride. Get a custom quote.",
+    path: '/tour/jaisalmer-desert-safari',
+  },
+  'udaipur-lake-city': {
+    title: "Udaipur Tour Package & Honeymoon Trip: 4 Days",
+    description:
+      "Udaipur tour package and honeymoon trip: City Palace, Lake Pichola boat ride, Sajjangarh sunset and a Kumbhalgarh-Ranakpur day trip. Get a custom quote.",
+    path: '/tour/udaipur-lake-city',
+  },
+  'haridwar-rishikesh-spiritual': {
+    title: "Rishikesh Tour Package: Haridwar Rishikesh from Delhi",
+    description:
+      "Haridwar Rishikesh tour package from Delhi, 3 days by private car: Har Ki Pauri and Parmarth Ganga Aarti, Ram Jhula and optional rafting. Get a custom quote.",
+    path: '/tour/haridwar-rishikesh-spiritual',
+  },
+  'kedarnath-badrinath-do-dham': {
+    title: "Do Dham Yatra Package: Kedarnath Badrinath 6 Days",
+    description:
+      "Do Dham yatra package: Kedarnath and Badrinath in 6 days from Haridwar or Delhi, trek or helicopter, Mana village and registration help. Enquire now.",
+    path: '/tour/kedarnath-badrinath-do-dham',
+  },
+  'manali-honeymoon': {
+    title: "Manali Honeymoon Package from Delhi: 5 Days by Car",
+    description:
+      "Manali honeymoon package from Delhi: 5 days by private car with Solang Valley, Atal Tunnel, Sissu, Old Manali and candlelight dinner options. Get a quote.",
+    path: '/tour/manali-honeymoon',
+  },
+  'nainital-hill-escape': {
+    title: "Nainital Tour Package from Delhi: 3 Days by Car",
+    description:
+      "Nainital tour package from Delhi, 3 days by private car: Naini Lake boat ride, Snow View Point, Bhimtal and Sattal, with Mukteshwar option. Enquire now.",
+    path: '/tour/nainital-hill-escape',
+  },
+  'mussoorie-weekend': {
+    title: "Mussoorie Tour Package from Delhi: 3-Day Weekend",
+    description:
+      "Mussoorie tour package from Delhi, 3 days by private car: Mall Road, Landour, Dhanaulti, Surkanda Devi, Kempty Falls and Dehradun stops. Get a custom quote.",
+    path: '/tour/mussoorie-weekend',
   },
 };
 
 // ---- Destination detail pages (/destination/:destinationId) ----
 export const DESTINATION_SEO: Record<string, SeoEntry> = {
   delhi: {
-    title: 'Delhi Private Tours & Travel Guide | Rangrez Holidays',
+    title: 'Delhi Tour Packages & Sightseeing Tours | Rangrez Holidays',
     description:
-      "Explore Delhi with a private chauffeur — Qutub Minar, Humayun's Tomb, Old Delhi, India Gate, Lotus Temple and Akshardham, all customizable.",
+      "Delhi tour packages and private sightseeing by car: Red Fort, Qutub Minar, Humayun's Tomb, Old Delhi and India Gate, plus day trips to Agra. Enquire now.",
     path: '/destination/delhi',
   },
   agra: {
-    title: 'Taj Mahal Tour Packages from Delhi | Agra Tours | Rangrez',
+    title: 'Agra Tour Package & Taj Mahal Tours from Delhi | Rangrez',
     description:
-      'Private Agra tours covering the Taj Mahal, Agra Fort, Fatehpur Sikri and the Baby Taj — chauffeur-driven, same-day or multi-day options.',
+      'Agra tour packages from Delhi: Taj Mahal at sunrise, Agra Fort and Fatehpur Sikri by private car, as a same-day trip or overnight. Get a free custom quote.',
     path: '/destination/agra',
   },
   rajasthan: {
-    title: 'Rajasthan Tour Packages | Private & Family Trips | Rangrez',
+    title: 'Rajasthan Tour Package | Private Trips from Delhi | Rangrez',
     description:
-      'Private Rajasthan tour packages covering Jaipur, Jodhpur, Jaisalmer and Udaipur. Chauffeur-driven and family-friendly, from ₹28,500 per person. Get a free quote.',
+      'Private Rajasthan tour packages from Delhi: Jaipur, Jodhpur, Jaisalmer desert camps, Udaipur lakes and Pushkar, with your own car and driver. Get a free quote.',
     path: '/destination/rajasthan',
   },
   uttarakhand: {
-    title: 'Uttarakhand & Char Dham Tours | Rangrez Holidays',
+    title: 'Uttarakhand Tour Packages: Char Dham, Rishikesh & Nainital',
     description:
-      'Private Uttarakhand tours including the Char Dham Yatra, Rishikesh, Haridwar and the Himalayan foothills — chauffeur-driven travel.',
+      'Uttarakhand tour packages from Delhi: Char Dham and Do Dham Yatra, Haridwar, Rishikesh, Nainital and Mussoorie, by private car or Tempo Traveller. Enquire now.',
     path: '/destination/uttarakhand',
   },
   himachal: {
-    title: 'Himachal Pradesh Private Tours | Rangrez Holidays',
+    title: 'Himachal Tour Package: Shimla, Manali & Spiti | Rangrez',
     description:
-      'Private Himachal Pradesh road trips — Shimla, Manali and Spiti Valley — mountain adventures with an experienced chauffeur-driven fleet.',
+      'Himachal tour packages from Delhi: Shimla Manali, Manali honeymoon trips and Spiti Valley road trips with experienced mountain drivers. Get a free custom quote.',
     path: '/destination/himachal',
   },
 };

@@ -117,7 +117,7 @@ export const ThankYouPage: React.FC = () => {
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white border border-[#EADBDF] text-[#4A0E35] hover:bg-[#FAF4F8] text-xs font-bold transition-colors"
           >
             <Phone className="w-4 h-4" />
-            <span>Call +91 97604 02549</span>
+            <span>Call +91 85272 21039</span>
           </a>
         </div>
 

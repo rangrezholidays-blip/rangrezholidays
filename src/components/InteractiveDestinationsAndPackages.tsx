@@ -84,7 +84,8 @@ export const InteractiveDestinationsAndPackages: React.FC<
     { id: 'golden-triangle', label: 'Golden Triangle', icon: '👑' },
     { id: 'rajasthan', label: 'Royal Rajasthan', icon: '🏰' },
     { id: 'himachal', label: 'Himachal Escapes', icon: '🏔️' },
-    { id: 'char-dham', label: 'Devbhoomi Uttarakhand', icon: '🕉️' },
+    { id: 'char-dham', label: 'Char Dham Yatra', icon: '🕉️' },
+    { id: 'uttarakhand', label: 'Uttarakhand Hills', icon: '🌲' },
     { id: 'same-day', label: 'Same Day Express', icon: '⚡' },
   ];
 

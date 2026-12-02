@@ -22,7 +22,7 @@ fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},
 if(res.ok&&res.j.success){location.href='/thank-you?ref='+encodeURIComponent(res.j.inquiryId)+(res.j.guestEmailSent?'&mail=1':'');return;}
 throw new Error(res.j&&res.j.error||'failed');})
 .catch(function(){
-show('Sorry, we could not send that. Please try again or message us on WhatsApp: +91 97604 02549.','err');
+show('Sorry, we could not send that. Please try again or message us on WhatsApp: +91 85272 21039.','err');
 btn.disabled=false;btn.textContent='Send enquiry';});
 });
 })();

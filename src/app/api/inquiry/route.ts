@@ -10,7 +10,7 @@ import {
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const WHATSAPP_DISPLAY = '+91 97604 02549';
+const WHATSAPP_DISPLAY = '+91 85272 21039';
 
 export async function POST(req: Request) {
   try {

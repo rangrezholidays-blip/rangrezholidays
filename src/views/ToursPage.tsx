@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import {
   Compass,
   Clock,
@@ -19,12 +19,16 @@ import { useApp } from '../lib/app-context';
 
 export const ToursPage: React.FC = () => {
   const { onOpenBooking } = useApp();
-  const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const initialCategory = searchParams.get('category') || 'all';
 
-  const [activeCategory, setActiveCategory] = useState<string>(initialCategory);
+  // Server HTML always lists every tour (so search engines see the full catalogue);
+  // a ?category= filter in the URL is applied in the browser after load.
+  const [activeCategory, setActiveCategory] = useState<string>('all');
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get('category');
+    if (fromUrl) setActiveCategory(fromUrl);
+  }, []);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   const categories = [
@@ -32,13 +36,14 @@ export const ToursPage: React.FC = () => {
     { id: 'golden-triangle', label: 'Golden Triangle' },
     { id: 'rajasthan', label: 'Rajasthan Royalty' },
     { id: 'char-dham', label: 'Char Dham Pilgrimage' },
+    { id: 'uttarakhand', label: 'Uttarakhand Hills & Rishikesh' },
     { id: 'himachal', label: 'Himachal Pradesh' },
     { id: 'same-day', label: 'Same Day Express' },
   ];
 
   const handleCategoryChange = (catId: string) => {
     setActiveCategory(catId);
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(window.location.search);
     if (catId === 'all') {
       params.delete('category');
     } else {
@@ -85,7 +90,7 @@ export const ToursPage: React.FC = () => {
               <span>Royal Private Departures</span>
             </div>
             <h1 className="font-serif text-3xl sm:text-5xl font-extrabold text-white leading-tight">
-              Curated Tour Packages Across India
+              India Tour Packages from Delhi
             </h1>
             <p className="mt-3 text-sm sm:text-base text-white/85 leading-relaxed">
               Every package is conducted with dedicated private chauffeurs, sanitized vehicles, licensed monument guides, and handpicked heritage accommodations. Prioritizing immersive cultural narratives with tailored dates.

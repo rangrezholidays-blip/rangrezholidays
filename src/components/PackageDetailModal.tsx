@@ -99,7 +99,7 @@ export const PackageDetailModal: React.FC<PackageDetailModalProps> = ({
                 : 'border-transparent text-[#735467] hover:text-[#4A0E35]'
             }`}
           >
-            Day-by-Day Itinerary ({packageData.itinerary.length} Days)
+            Day-by-Day Itinerary ({packageData.itinerary.length} {packageData.itinerary.length === 1 ? 'Day' : 'Days'})
           </button>
           <button
             onClick={() => setActiveTab('inclusions')}

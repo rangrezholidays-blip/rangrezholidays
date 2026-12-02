@@ -9,7 +9,7 @@
     "logo": "https://images.unsplash.com/photo-1564507592333-c60657eea523?q=80&w=600&auto=format&fit=crop",
     "image": "https://images.unsplash.com/photo-1564507592333-c60657eea523?q=80&w=1200&auto=format&fit=crop",
     "description": "Premier inbound travel company offering bespoke private tours across Delhi, Agra Taj Mahal, Jaipur, Rajasthan, and Char Dham Uttarakhand, featuring an exclusive verified chauffeur fleet.",
-    "telephone": "+91-8527221039",
+    "telephone": "+91 85272 21039",
     "email": "contact@rangrezholidays.com",
     "address": {
       "@type": "PostalAddress",
@@ -54,13 +54,6 @@
       "Kashmir",
       "India"
     ],
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.9",
-      "reviewCount": "1420",
-      "bestRating": "5",
-      "worstRating": "1"
-    },
     "sameAs": [
       "https://www.instagram.com/rangrezholidays",
       "https://www.facebook.com/rangrezholidays",

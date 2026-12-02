@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { WhatsAppChatWidget } from './WhatsAppChatWidget';
+import { MobileLeadBar } from './MobileLeadBar';
 import { MultiStepBookingModal } from './MultiStepBookingModal';
 import { PackageDetailModal } from './PackageDetailModal';
 import { AppContext, type AppContextValue } from '../lib/app-context';
@@ -53,7 +54,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <AppContext.Provider value={value}>
-      <div className="min-h-screen flex flex-col bg-[#FAF7F5] text-[#24131E] font-sans antialiased">
+      <div className="min-h-screen flex flex-col pb-14 md:pb-0 bg-[#FAF7F5] text-[#24131E] font-sans antialiased">
         {/* Global Brand Header Navbar */}
         <Navbar onOpenBooking={() => value.onOpenBooking()} />
 
@@ -65,6 +66,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Instant WhatsApp Support Widget */}
         <WhatsAppChatWidget />
+
+        {/* Sticky Call / WhatsApp / Enquire bar on phones */}
+        <MobileLeadBar onEnquire={() => value.onOpenBooking()} />
 
         {/* Global Multi-Step Booking & Inquiry Modal */}
         <MultiStepBookingModal

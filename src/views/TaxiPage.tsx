@@ -18,7 +18,9 @@ import {
 } from 'lucide-react';
 import { TAXI_FLEET } from '../data/taxiData';
 import { TaxiVehicle } from '../types';
+import Link from 'next/link';
 import { useApp } from '../lib/app-context';
+import { TAXI_ROUTES } from '../data/taxiRoutesData';
 
 export const TaxiPage: React.FC = () => {
   const { onBookTaxi, onOpenBooking } = useApp();
@@ -50,7 +52,7 @@ export const TaxiPage: React.FC = () => {
               <span>Chauffeur & Intercity Mobility Solutions</span>
             </div>
             <h1 className="font-serif text-3xl sm:text-5xl font-extrabold text-white leading-tight">
-              Premium Chauffeur Taxi Fleet & Rentals
+              Taxi Service in Delhi & Outstation Cabs
             </h1>
             <p className="mt-4 text-sm sm:text-base text-white/85 leading-relaxed">
               Experience serene road journeys across Delhi, Agra, Rajasthan, Uttarakhand, and Himachal Pradesh. Our sanitized fleet of executive sedans, Toyota Innova Crysta, Force Urbania VIP coaches, and Mercedes luxury cars are captained by courteous, route-seasoned chauffeurs.
@@ -218,6 +220,38 @@ export const TaxiPage: React.FC = () => {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Popular outstation routes (links to each route landing page) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EADBDF] shadow-md">
+          <h2 className="font-serif text-2xl font-bold text-[#4A0E35]">Popular Outstation Taxi Routes from Delhi</h2>
+          <p className="mt-2 text-sm text-[#735467]">
+            One-way, round-trip and multi-day cabs with a driver. Open a route for distance, drive time, stops and sights.
+          </p>
+          <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {TAXI_ROUTES.map((r) => (
+              <li key={r.id}>
+                <Link
+                  href={`/taxi/${r.id}`}
+                  className="flex items-center justify-between gap-3 min-h-[48px] px-4 py-3 rounded-2xl bg-[#FAF4F8] border border-[#F0E6EC] hover:border-[#F05A28] text-sm font-semibold text-[#4A0E35]"
+                >
+                  <span>{r.from} to {r.to} Taxi</span>
+                  <span className="text-xs font-normal text-[#735467]">{r.distanceKm}</span>
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link
+                href="/tempo-traveller-on-rent-delhi"
+                className="flex items-center justify-between gap-3 min-h-[48px] px-4 py-3 rounded-2xl bg-[#FFF5EE] border border-[#F05A28]/30 hover:border-[#F05A28] text-sm font-semibold text-[#4A0E35]"
+              >
+                <span>Tempo Traveller on Rent in Delhi</span>
+                <span className="text-xs font-normal text-[#735467]">12–26 seats</span>
+              </Link>
+            </li>
+          </ul>
         </div>
       </section>
     </div>

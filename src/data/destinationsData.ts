@@ -9,9 +9,9 @@ export const DESTINATIONS_DATA: Destination[] = [
     heroImage: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?q=80&w=1600&auto=format&fit=crop', // India Gate
     gallery: [
       'https://images.unsplash.com/photo-1587474260584-136574528ed5?q=80&w=1200&auto=format&fit=crop', // India Gate
-      'https://images.unsplash.com/photo-1598890777032-bde835ba27c2?q=80&w=1200&auto=format&fit=crop', // Qutub Minar
+      'https://images.unsplash.com/photo-1587474260584-136574528ed5?q=80&w=1200&auto=format&fit=crop', // Qutub Minar
       'https://images.unsplash.com/photo-1564507592333-c60657eea523?q=80&w=1200&auto=format&fit=crop', // Mughal architectural wonder
-      'https://images.unsplash.com/photo-1600100397608-f010f443b749?q=80&w=1200&auto=format&fit=crop', // Delhi heritage
+      'https://images.unsplash.com/photo-1587474260584-136574528ed5?q=80&w=1200&auto=format&fit=crop', // Delhi heritage
     ],
     overview:
       'India’s bustling capital is a living palimpsest of historical dynasties. From the monumental 12th-century Qutub Minar and the Persian symmetries of Humayun’s Tomb (inspiration for the Taj Mahal) to the labyrinthine bazaars of Chandni Chowk and the stately colonial avenues of Lutyens’ Delhi, the city is a mesmerizing crossroads of culture, politics, and legendary gastronomy.',
@@ -57,8 +57,8 @@ export const DESTINATIONS_DATA: Destination[] = [
     heroImage: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?q=80&w=1600&auto=format&fit=crop', // Taj Mahal
     gallery: [
       'https://images.unsplash.com/photo-1564507592333-c60657eea523?q=80&w=1200&auto=format&fit=crop', // Taj Mahal Front
-      'https://images.unsplash.com/photo-1524492417138-554dd599e482?q=80&w=1200&auto=format&fit=crop', // Taj Mahal Morning Mist
-      'https://images.unsplash.com/photo-1598890777032-bde835ba27c2?q=80&w=1200&auto=format&fit=crop', // Agra Fort Ramparts
+      'https://images.unsplash.com/photo-1585135497273-1a86b09fe70e?q=80&w=1200&auto=format&fit=crop', // Taj Mahal Morning Mist
+      'https://images.unsplash.com/photo-1585135497273-1a86b09fe70e?q=80&w=1200&auto=format&fit=crop', // Agra Fort Ramparts
       'https://images.unsplash.com/photo-1548013146-72479768bada?q=80&w=1200&auto=format&fit=crop', // Fatehpur Sikri
     ],
     overview:
@@ -143,7 +143,7 @@ export const DESTINATIONS_DATA: Destination[] = [
       'Enjoy an authentic Rajasthani Thali (Dal Baati Churma and Gatte ki Sabzi) in Jaipur and Jodhpur.',
     ],
     recommendedVehicles: ['Toyota Innova Crysta / Hycross', 'Force Urbania VIP', 'Maharaja Tempo Traveller'],
-    popularTours: ['rajasthan-royal-heritage', 'golden-triangle-classic', 'same-day-jaipur-pink-city'],
+    popularTours: ['rajasthan-royal-heritage', 'jaisalmer-desert-safari', 'udaipur-lake-city', 'golden-triangle-classic', 'same-day-jaipur-pink-city'],
   },
   {
     id: 'uttarakhand',
@@ -153,9 +153,9 @@ export const DESTINATIONS_DATA: Destination[] = [
     heroImage: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?q=80&w=1600&auto=format&fit=crop', // Kedarnath Himalayan peak
     gallery: [
       'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?q=80&w=1200&auto=format&fit=crop', // Kedarnath temple
-      'https://images.unsplash.com/photo-1600100397608-f010f443b749?q=80&w=1200&auto=format&fit=crop', // Haridwar Ganga Aarti
+      'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?q=80&w=1200&auto=format&fit=crop', // Haridwar Ganga Aarti
       'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1200&auto=format&fit=crop', // Himalayan river valley
-      'https://images.unsplash.com/photo-1598890777032-bde835ba27c2?q=80&w=1200&auto=format&fit=crop', // Scenic Garhwal
+      'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?q=80&w=1200&auto=format&fit=crop', // Scenic Garhwal
     ],
     overview:
       'Cradled in the majestic Garhwal and Kumaon Himalayas, Uttarakhand is revered as "Devbhoomi" (Land of the Gods). It is the sacred origin of the holy rivers Ganga and Yamuna, and home to the sacred Char Dham Yatra—Yamunotri, Gangotri, Kedarnath, and Badrinath. Alongside sacred river ghats at Haridwar and spiritual yoga ashrams in Rishikesh, it boasts breathtaking hill retreats including Mussoorie, Nainital, and alpine meadows.',
@@ -191,16 +191,16 @@ export const DESTINATIONS_DATA: Destination[] = [
       'All Rangrez mountain chauffeurs are seasoned Garhwal drivers with safety certification and on-board oxygen canisters.',
     ],
     recommendedVehicles: ['Mountain-Certified Innova Crysta', 'Force Urbania 10-Seater', 'Tempo Traveller 4x4'],
-    popularTours: ['char-dham-yatra-sacred'],
+    popularTours: ['char-dham-yatra-sacred', 'kedarnath-badrinath-do-dham', 'haridwar-rishikesh-spiritual', 'nainital-hill-escape', 'mussoorie-weekend'],
   },
   {
     id: 'himachal',
     name: 'Himachal Pradesh',
     tagline: 'The Land of Snows, Pine Forests, High Passes & Himalayan Valleys',
     state: 'Himachal Pradesh',
-    heroImage: 'https://images.unsplash.com/photo-1596761633766-085594043286?q=80&w=1600&auto=format&fit=crop', // Himachal snow peaks
+    heroImage: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?q=80&w=1600&auto=format&fit=crop', // Himachal snow peaks
     gallery: [
-      'https://images.unsplash.com/photo-1596761633766-085594043286?q=80&w=1200&auto=format&fit=crop', // Snowy pine mountains
+      'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?q=80&w=1200&auto=format&fit=crop', // Snowy pine mountains
       'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1200&auto=format&fit=crop', // Lush Beas river valley
       'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?q=80&w=1200&auto=format&fit=crop', // Rohtang pass vistas
       'https://images.unsplash.com/photo-1587474260584-136574528ed5?q=80&w=1200&auto=format&fit=crop', // Hill station views
@@ -239,6 +239,6 @@ export const DESTINATIONS_DATA: Destination[] = [
       'Sample local delicacies like Siddu, Trout Fish, Madra, and fresh Himachali royal delicious apples.',
     ],
     recommendedVehicles: ['Toyota Innova Crysta (High Clearance)', 'Toyota Fortuner 4x4', 'Maharaja Tempo Traveller (Hills)'],
-    popularTours: ['himachal-shimla-manali-delight', 'himachal-spiti-valley-adventure'],
+    popularTours: ['himachal-shimla-manali-delight', 'manali-honeymoon', 'himachal-spiti-valley-adventure'],
   },
 ];

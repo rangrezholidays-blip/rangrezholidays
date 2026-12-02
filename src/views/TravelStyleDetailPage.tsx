@@ -548,10 +548,6 @@ export const TravelStyleDetailPage: React.FC = () => {
               {/* Verified Trust Badges */}
               <div className="mt-6 pt-4 border-t border-[#F0E6EC] space-y-2 text-[11px] text-[#735467]">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Ministry of Tourism Approved Operator</span>
-                </div>
-                <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   <span>Zero Toll or Interstate Permit Disputes</span>
                 </div>

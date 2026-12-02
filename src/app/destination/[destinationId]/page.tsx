@@ -19,13 +19,14 @@ export async function generateMetadata({
   const { destinationId } = await params;
   const item = DESTINATIONS_DATA.find((i) => i.id === destinationId);
   if (!item) return {};
-  return buildMetadata(
-    DESTINATION_SEO[item.id] ?? {
+  return buildMetadata({
+    image: item.heroImage,
+    ...(DESTINATION_SEO[item.id] ?? {
       title: `${item.name} Private Tours | Rangrez Holidays`,
       description: item.tagline,
       path: `/destination/${item.id}`,
-    }
-  );
+    }),
+  });
 }
 
 export default function Page() {
