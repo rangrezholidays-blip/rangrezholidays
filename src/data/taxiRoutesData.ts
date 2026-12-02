@@ -56,7 +56,7 @@ export interface ServiceLanding {
   heroImage: string;
 }
 
-const QUOTE_LINE = 'Send your dates on WhatsApp for a quote in minutes.';
+const QUOTE_LINE = 'Send your dates on WhatsApp for a quote, usually the same day.';
 
 export const TAXI_ROUTES: TaxiRoute[] = [
   // ─────────────────────────────────────────────── DELHI → AGRA

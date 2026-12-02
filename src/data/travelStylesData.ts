@@ -23,12 +23,12 @@ export const TRAVEL_STYLES_DATA: TravelStyle[] = [
       'Handpicked family resorts with clean swimming pools, play lawns, and kid-friendly buffet options',
       'Battery golf carts and priority darshan coordination at major forts and shrines for senior citizens',
       'Sanitized, non-smoking Toyota Innova Crysta / Hycross with rear AC vents and mobile charging ports',
-      '24x7 trip concierge monitoring road conditions and restaurant hygiene throughout',
+      'Support on WhatsApp for the whole trip, including road updates and meal stops',
     ],
     tailoredPerks: [
       {
         title: 'Child Safety & Booster Seats',
-        description: 'Complimentary ISOFIX child safety seats available upon advance request in our Innovas.',
+        description: 'Child safety seats can be arranged on request; ask when you book.',
       },
       {
         title: 'Senior Citizen Care & Golf Carts',
@@ -57,20 +57,8 @@ export const TRAVEL_STYLES_DATA: TravelStyle[] = [
     ],
     travelPacing: 'Relaxed & Unhurried (Late morning starts, midday downtime & sunset monument visits)',
     bestMonths: 'October to March for plains/desert; April to June for Himachal hills',
-    startingPrice: '₹14,999 / person',
     stats: {
-      toursCount: 8,
-      satisfactionRate: '99.4%',
       avgTripDays: '5 - 7 Days',
-    },
-    testimonial: {
-      name: 'The Saxena Family',
-      city: 'Bengaluru, India',
-      quote:
-        'We traveled with our 4-year-old daughter and 72-year-old parents across Delhi, Agra, and Jaipur. Our chauffeur Rajesh was extraordinarily polite, arranged golf carts at the Taj, and drove with utmost care. A flawless family holiday!',
-      tourTaken: 'Golden Triangle Royal Tour (6 Days)',
-      rating: 5,
-      avatar: 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=200&auto=format&fit=crop',
     },
     faqs: [
       {
@@ -108,15 +96,15 @@ export const TRAVEL_STYLES_DATA: TravelStyle[] = [
     overview:
       'Begin your new chapter amidst ethereal palace courtyards, glistening lake waters, and golden desert sunsets. Our Romantic Journeys blend secluded luxury with unforgettable moments: private Shikara boat charters on Lake Pichola, crowd-free sunrise views of the Taj Mahal with expert historians, candlelit poolside dinners under starry skies, and discrete private chauffeurs who prioritize your privacy.',
     whyChooseUs: [
-      'Handpicked heritage palace suites (Oberoi, Taj, and authentic Maharaja havelis) with scenic views',
-      'Complimentary honeymoon setup: floral bed decor, sparkling welcome drinks, and celebration cake',
+      'Romantic heritage hotels and havelis chosen with you, including palace stays on request',
+      'Honeymoon touches such as room decoration or a celebration cake, arranged on request',
       'Private chartered sunset boat ride on Lake Pichola with private musical serenade on request',
       'Chauffeurs trained in discretion, courtesy, and local photography spot guidance',
       'Flexible late checkout & leisurely candlelit evenings without early morning alarms',
     ],
     tailoredPerks: [
       {
-        title: 'Complimentary Suite Celebration Pack',
+        title: 'Celebration touches on request',
         description: 'Fresh rose petal decor, welcome fruit baskets, and a celebratory anniversary/honeymoon cake.',
       },
       {
@@ -128,8 +116,8 @@ export const TRAVEL_STYLES_DATA: TravelStyle[] = [
         description: 'Specially reserved tables with live Rajasthani Santoor/Flute melodies and gourmet regional dining.',
       },
       {
-        title: 'Sunrise Taj Mahal VIP Access',
-        description: 'Beat the daytime rush with early-morning VIP entry for timeless couples portraits.',
+        title: 'Sunrise visit to the Taj Mahal',
+        description: 'Reach the gates at opening time, before the crowds, for quieter couple photos.',
       },
     ],
     recommendedVehicleIds: ['executive-sedan', 'innova-crysta', 'luxury-mercedes'],
@@ -146,20 +134,8 @@ export const TRAVEL_STYLES_DATA: TravelStyle[] = [
     ],
     travelPacing: 'Slow, Romantic & Pampering (Private transfers, late mornings & leisurely evenings)',
     bestMonths: 'October to March (Pleasant evenings & starlit desert skies)',
-    startingPrice: '₹18,500 / person',
     stats: {
-      toursCount: 6,
-      satisfactionRate: '99.8%',
       avgTripDays: '6 - 9 Days',
-    },
-    testimonial: {
-      name: 'Aditi & Rohan Mehra',
-      city: 'Mumbai, India',
-      quote:
-        'Our honeymoon in Udaipur and Jaipur organized by Rangrez was pure poetry. The private boat on Lake Pichola at sunset and our candlelight dinner in a royal haveli were unforgettable. Every detail was executed with discreet perfection!',
-      tourTaken: 'Grand Rajasthan Royalty (10 Days)',
-      rating: 5,
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop',
     },
     faqs: [
       {
@@ -170,12 +146,12 @@ export const TRAVEL_STYLES_DATA: TravelStyle[] = [
       {
         question: 'Will our chauffeur respect our privacy during the tour?',
         answer:
-          '100%. Our chauffeurs are highly trained in professional etiquette, confidentiality, and discreet service, providing space for you to enjoy your intimate moments.',
+          'Yes. Our chauffeurs are highly trained in professional etiquette, confidentiality, and discreet service, providing space for you to enjoy your intimate moments.',
       },
       {
         question: 'Can we add a professional photographer for a Taj Mahal or Udaipur shoot?',
         answer:
-          'Yes, we provide certified candid photographers who know the secret angles for timeless couple portraits without crowds in the background.',
+          'Yes, we can arrange a local photographer on request, who knows good angles for timeless couple portraits without crowds in the background.',
       },
     ],
   },
@@ -235,20 +211,8 @@ export const TRAVEL_STYLES_DATA: TravelStyle[] = [
     ],
     travelPacing: 'High-Energy & Experiential (Active adventures, evening campfires & spontaneous highway detours)',
     bestMonths: 'Year-round depending on route (June-Oct for Spiti; Oct-March for Rajasthan; March-June for Rishikesh)',
-    startingPrice: '₹11,999 / person',
     stats: {
-      toursCount: 7,
-      satisfactionRate: '99.2%',
       avgTripDays: '5 - 8 Days',
-    },
-    testimonial: {
-      name: 'Varun & College Friends Group (8 Pax)',
-      city: 'Pune, India',
-      quote:
-        'We booked a 12-seater Maharaja Tempo for our Spiti Valley circuit. Our driver Surinder bhaiya was a mountain wizard, negotiated Kunzum Pass effortlessly, and knew every photogenic cafe. Best trip of our lives!',
-      tourTaken: 'Spiti Valley High-Altitude Circuit (9 Days)',
-      rating: 5,
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop',
     },
     faqs: [
       {
@@ -259,7 +223,7 @@ export const TRAVEL_STYLES_DATA: TravelStyle[] = [
       {
         question: 'What if we want to change our pace or make unscheduled halts at dhabas?',
         answer:
-          'Our private departures are 100% flexible. Want to halt for photography at Atal Tunnel or hot tea at a mountain dhaba? Your chauffeur gladly accommodates your group pace.',
+          'Private tours are flexible. Want to halt for photography at Atal Tunnel or hot tea at a mountain dhaba? Your chauffeur gladly accommodates your group pace.',
       },
       {
         question: 'Can you handle adventure permits and camping equipment?',
@@ -274,7 +238,7 @@ export const TRAVEL_STYLES_DATA: TravelStyle[] = [
     navLabel: 'Solo Travel',
     badge: 'Safe & Verified Solo Travel',
     icon: '🧭',
-    tagline: '100% police-verified chauffeurs, boutique havelis, photography walks & soul-soothing freedom',
+    tagline: 'Your own car and driver, boutique havelis, photography walks and the freedom to set your pace',
     heroImage: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?q=80&w=1600&auto=format&fit=crop',
     cardImage: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?q=80&w=1000&auto=format&fit=crop',
     gallery: [
@@ -286,8 +250,8 @@ export const TRAVEL_STYLES_DATA: TravelStyle[] = [
     overview:
       'Traveling solo through India should be liberating, deeply cultural, and completely secure. Whether you are an avid street photographer seeking the blue lanes of Jodhpur, a spiritual seeker finding quiet contemplation on the Ganga ghats of Rishikesh, or an architectural enthusiast exploring Delhi’s Mughal monuments, we provide verified chauffeurs who serve as respectful guardians, trusted navigators, and local cultural insiders.',
     whyChooseUs: [
-      'Strict background & police-verified chauffeurs with flawless safety records',
-      '24x7 live GPS fleet tracking and a dedicated female trip-concierge support on request',
+      'Experienced, background-checked drivers',
+      'Support on WhatsApp throughout your trip',
       'Handpicked heritage homestays and boutique hotels vetted for solo traveler safety and comfort',
       'Freedom to spend hours sketching, photographing, or journaling at monuments without feeling hurried',
       'Local culinary insider tips: secret lassi spots, organic tea houses, and safe artisan markets',
@@ -298,7 +262,7 @@ export const TRAVEL_STYLES_DATA: TravelStyle[] = [
         description: 'Vetted drivers who help with luggage, assist with local haggling, and ensure your safety in markets.',
       },
       {
-        title: '24x7 Real-Time GPS & SOS Support',
+        title: 'WhatsApp support throughout the trip',
         description: 'Real-time vehicle telemetry shareable with family back home for absolute peace of mind.',
       },
       {
@@ -324,26 +288,14 @@ export const TRAVEL_STYLES_DATA: TravelStyle[] = [
     ],
     travelPacing: 'Introspective & Self-Directed (Set your own hours, linger at galleries & sacred ghats)',
     bestMonths: 'September to April (Ideal for walking tours and outdoor contemplation)',
-    startingPrice: '₹12,400 / person',
     stats: {
-      toursCount: 6,
-      satisfactionRate: '99.6%',
       avgTripDays: '4 - 7 Days',
-    },
-    testimonial: {
-      name: 'Elena Rostova',
-      city: 'Berlin, Germany',
-      quote:
-        'As a solo female traveler visiting India for the first time, safety was my #1 concern. Rangrez Holidays provided an exceptional chauffeur, Vikram, who was courteous, professional, and protective. I felt totally safe and immersed in the wonder of Rajasthan.',
-      tourTaken: 'Golden Triangle & Udaipur Solo Tour (7 Days)',
-      rating: 5,
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop',
     },
     faqs: [
       {
         question: 'Is it safe for solo female travelers?',
         answer:
-          'Yes, safety is our highest priority. We use police-verified chauffeurs, 24x7 live GPS tracking, and vetted boutique hotels with 24-hour reception desks.',
+          'Yes, safety is our highest priority. We use experienced, background-checked drivers, hotels with 24-hour reception, and stay in touch on WhatsApp throughout your trip.',
       },
       {
         question: 'Can my family track my cab location in real-time?',
@@ -373,11 +325,11 @@ export const TRAVEL_STYLES_DATA: TravelStyle[] = [
       'https://images.unsplash.com/photo-1587474260584-136574528ed5?q=80&w=1200&auto=format&fit=crop',
     ],
     overview:
-      'Reward your leadership team or host high-impact team retreats in India’s finest royal venues. From annual leadership summits in Udaipur palace resorts to adventure team-building in Rishikesh riverside retreats and executive day-trips to the Taj Mahal, Rangrez Holidays handles complete end-to-end ground logistics with seamless professionalism, uniform chauffeurs, punctual airport transfers, and 100% compliant GST billing.',
+      'Reward your leadership team or host high-impact team retreats in India’s finest royal venues. From annual leadership summits in Udaipur palace resorts to adventure team-building in Rishikesh riverside retreats and executive day-trips to the Taj Mahal, Rangrez Holidays handles complete end-to-end ground logistics with seamless professionalism, uniformed chauffeurs, airport transfers and GST invoices.',
     whyChooseUs: [
       'Official GST tax invoicing with transparent input tax credit for seamless corporate accounting',
-      'Luxury synchronized fleet logistics (Urbania, Innova Hycross, and Mercedes E-Class) for VIP delegates',
-      'On-site ground hospitality coordinator assigned to your corporate group 24x7',
+      'Coordinated cars and coaches (Urbania, Innova Hycross and sedans) for your delegates',
+      'A coordinator for your group throughout the event',
       'Coordination of AV-equipped conference halls, banquet gala dinners, and private cocktail setups',
       'Punctual airport transfers with flight tracking and customized company name-boards',
     ],
@@ -387,7 +339,7 @@ export const TRAVEL_STYLES_DATA: TravelStyle[] = [
         description: 'Proper B2B tax invoice with company GSTIN and itemized corporate discount rates.',
       },
       {
-        title: 'VIP Flight Tracking & Nameboards',
+        title: 'Flight tracking and name boards at arrivals',
         description: 'Delegates greeted at Delhi/Jaipur airport arrival gates with professional corporate signage.',
       },
       {
@@ -413,26 +365,14 @@ export const TRAVEL_STYLES_DATA: TravelStyle[] = [
     ],
     travelPacing: 'Punctual & Executive (Precise conference timings, seamless logistics & gala entertainment)',
     bestMonths: 'September to April (Ideal for outdoor team retreats and golf events)',
-    startingPrice: '₹16,000 / delegate',
     stats: {
-      toursCount: 6,
-      satisfactionRate: '99.7%',
       avgTripDays: '3 - 5 Days',
-    },
-    testimonial: {
-      name: 'Pooja Narang, VP Human Resources',
-      city: 'Gurugram (Tech MNC)',
-      quote:
-        'Rangrez Holidays coordinated our 35-person annual leadership retreat to Jaipur. The Force Urbania fleet was immaculate, arrival pickups were military-precise, and the gala dinner at a private palace garden was spectacular. Seamless GST billing made finance approval effortless.',
-      tourTaken: 'Jaipur Corporate Leadership Retreat (3 Days)',
-      rating: 5,
-      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop',
     },
     faqs: [
       {
         question: 'Do you provide proper GST tax invoices for corporate input credit?',
         answer:
-          'Yes, we provide 100% compliant GST B2B tax invoices with your company name, GSTIN, and official corporate registration codes.',
+          'Yes, we provide GST B2B tax invoices with your company name, GSTIN, and official corporate registration codes.',
       },
       {
         question: 'Can you handle simultaneous airport pickups across different flight schedules?',

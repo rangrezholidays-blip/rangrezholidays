@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CheckCircle2 } from 'lucide-react';
-import { EnquiryCtas } from '@/components/EnquiryCtas';
+import { Plus } from 'lucide-react';
+import { LeadForm } from '@/components/LeadForm';
 import { TOUR_PACKAGES } from '@/data/toursData';
 import { SITE_URL } from '@/data/seoData';
 import { buildMetadata } from '@/lib/metadata';
@@ -10,6 +10,7 @@ const PATH = '/golden-triangle-tour-packages';
 const TITLE = 'Golden Triangle Tour Packages: 3, 4, 5 & 6 Days | Rangrez';
 const DESCRIPTION =
   'Golden Triangle tour packages from Delhi: 3, 4, 5 and 6-day private tours of Delhi, Agra and Jaipur by car with driver, guides and hotels. Compare and enquire.';
+const TRIP = 'Golden Triangle (Delhi, Agra, Jaipur)';
 
 const img = (id: string, w = 1000) => `https://images.unsplash.com/photo-${id}?q=80&w=${w}&auto=format&fit=crop`;
 
@@ -28,6 +29,20 @@ const VARIANTS = [
   { id: 'golden-triangle-classic', days: '6 days', best: 'The relaxed version, with extras like Old Delhi by rickshaw.' },
 ];
 
+const INCLUDES = [
+  'Private AC car with driver for the whole trip',
+  'Pickup and drop at Delhi airport, station or hotel',
+  'Fuel, tolls, parking and driver allowance',
+  'Licensed guides at the Taj Mahal, Agra Fort, Amber Fort and Delhi monuments',
+  'Hotels of your chosen category with breakfast',
+];
+
+const DISTANCES = [
+  ['Delhi to Agra', 'about 230 km', '3.5–4 h'],
+  ['Agra to Jaipur', 'about 240 km', '4.5–5 h'],
+  ['Jaipur to Delhi', 'about 280 km', '5–6 h'],
+];
+
 const FAQS = [
   { q: 'What is the Golden Triangle tour?', a: 'A tour of Delhi, Agra and Jaipur, the three most visited cities in North India. They form a triangle on the map, each 3.5 to 6 hours apart by road.' },
   { q: 'How many days do I need for the Golden Triangle?', a: 'Five days (4 nights) is ideal for a first visit. It can be done in 3 days if you are short of time, or stretched to 6 or 7 days with Ranthambore, Udaipur or Varanasi.' },
@@ -35,6 +50,9 @@ const FAQS = [
   { q: 'When is the best time for a Golden Triangle tour?', a: 'October to March, when days are dry and around 20–30°C. Avoid May and June, when temperatures pass 40°C. The Taj Mahal is closed every Friday.' },
   { q: 'How much does a Golden Triangle tour package cost?', a: 'It depends on the number of days, hotel category, vehicle and group size. Send us your dates and we reply with an itemised quote, usually the same day.' },
 ];
+
+const line = (i: number) => ({ '--i': i }) as React.CSSProperties;
+const textLink = 'font-semibold text-[#4A0E35] underline decoration-[#E3D2D9] underline-offset-4 hover:decoration-[#4A0E35]';
 
 export default function Page() {
   const tours = VARIANTS.map((v) => ({ ...v, tour: TOUR_PACKAGES.find((t) => t.id === v.id)! }));
@@ -76,131 +94,172 @@ export default function Page() {
     <div className="bg-[#FAF7F5]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
 
-      <section className="bg-white border-b border-[#EADBDF]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 md:pt-14 pb-12">
-          <nav aria-label="Breadcrumb" className="text-sm text-[#735467]">
-            <Link href="/" className="hover:underline">Home</Link> / <Link href="/tours" className="hover:underline">Tours</Link> /{' '}
-            <span>Golden Triangle</span>
-          </nav>
-          <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_1.1fr] items-end">
-            <div>
-              <h1 className="font-serif text-4xl md:text-5xl font-bold text-[#4A0E35] leading-[1.1]">Golden Triangle tour packages</h1>
-              <p className="mt-5 text-lg text-[#5C4452] leading-relaxed max-w-xl">
-                Private tours of Delhi, Agra and Jaipur in 3, 4, 5 or 6 days, with your own car and driver, licensed
-                guides and hotels you choose. Every tour starts and ends in Delhi, with pickup at the airport or your hotel.
-              </p>
-              <EnquiryCtas topic="Golden Triangle tour package" variant="light" className="mt-7" />
-              <p className="mt-4 text-sm text-[#5C4452]">
-                New Year 2027: <Link href="/offers/new-year-tour-offer" className="font-semibold text-[#A53A0C] underline underline-offset-2">25% off all tours</Link>, book by 31 December 2026.
-              </p>
-            </div>
-            {/* The triangle: one photo per city */}
-            <ul className="grid grid-cols-3 gap-3">
-              {CITIES.map((c, i) => (
-                <li key={c.name} className={i === 1 ? 'lg:-translate-y-6' : ''}>
-                  <img src={c.src} alt={c.alt} className="w-full aspect-[3/4] object-cover rounded-xl" fetchPriority={i === 1 ? 'high' : 'auto'} />
-                  <p className="mt-2 font-serif text-lg font-bold text-[#4A0E35]">{c.name}</p>
-                  <p className="text-xs text-[#735467] leading-snug">{c.note}</p>
-                </li>
-              ))}
-            </ul>
+      {/* Hero: headline and the three cities on the left, the enquiry form on the right.
+          On small screens the form comes straight after the intro, before the photos. */}
+      <section className="border-b border-[#EADBDF] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-14 pt-10 sm:px-6 md:pt-14 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-x-16 lg:gap-y-10 lg:px-8 lg:pb-20">
+          <div className="min-w-0">
+            <nav aria-label="Breadcrumb" className="text-sm text-[#735467]">
+              <Link href="/" className="hover:underline">Home</Link> / <Link href="/tours" className="hover:underline">Tours</Link> /{' '}
+              <span>Golden Triangle</span>
+            </nav>
+            <h1 className="mt-6 font-serif text-4xl font-semibold leading-[1.05] text-[#4A0E35] md:text-5xl lg:text-6xl">
+              <span className="rh-line block" style={line(0)}>Golden Triangle</span>{' '}
+              <span className="rh-line block" style={line(1)}>tour packages</span>
+            </h1>
+            <p className="rh-line mt-6 max-w-xl text-lg leading-relaxed text-[#5C4452]" style={line(2)}>
+              Private tours of Delhi, Agra and Jaipur in 3, 4, 5 or 6 days, with your own car and driver, licensed
+              guides and hotels you choose. Every tour starts and ends in Delhi, with pickup at the airport or your hotel.
+            </p>
+            <p className="rh-line mt-4 text-[15px] text-[#5C4452]" style={line(3)}>
+              New Year 2027:{' '}
+              <Link href="/offers/new-year-tour-offer" className={textLink}>25% off all tours</Link>, book by 31 December 2026.
+            </p>
           </div>
-        </div>
-      </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 space-y-14">
-        <section aria-labelledby="compare">
-          <h2 id="compare" className="font-serif text-2xl md:text-3xl font-bold text-[#4A0E35]">Choose your length</h2>
-          <p className="mt-2 text-[#5C4452] max-w-2xl">All four cover the same three cities. More days means shorter drives and more time at each sight.</p>
-          <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {tours.map(({ id, days, best, tour }) => (
-              <li key={id}>
-                <Link href={`/tour/${id}`} className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white border border-[#EADBDF] focus-visible:outline-2 focus-visible:outline-[#F05A28]">
-                  <div className="relative aspect-[4/3] overflow-hidden">
-                    <img src={tour.heroImage.replace('w=1600', 'w=800')} alt={tour.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" />
-                    <span className="absolute left-3 top-3 rounded-lg bg-white/95 px-2.5 py-1 text-sm font-bold text-[#4A0E35]">{days}</span>
-                  </div>
-                  <div className="flex flex-1 flex-col p-5">
-                    <p className="text-xs font-semibold text-[#735467]">{tour.duration}</p>
-                    <h3 className="mt-1 font-serif text-lg font-bold text-[#4A0E35] leading-snug">{tour.title}</h3>
-                    <p className="mt-2 text-sm text-[#5C4452] leading-relaxed">{best}</p>
-                    <span className="mt-auto pt-4 text-sm font-semibold text-[#A53A0C] group-hover:underline">See day-by-day plan</span>
-                  </div>
-                </Link>
+          <LeadForm
+            source="Golden Triangle landing page"
+            trip={TRIP}
+            className="rh-card border border-[#EADBDF] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center"
+          />
+
+          {/* The triangle: one photo per city */}
+          <ul className="grid min-w-0 grid-cols-3 gap-3 sm:gap-4 lg:col-start-1 lg:row-start-2">
+            {CITIES.map((c, i) => (
+              <li key={c.name} className={i === 1 ? 'lg:-translate-y-4' : ''}>
+                <img
+                  src={c.src}
+                  alt={c.alt}
+                  className="aspect-[3/4] w-full rounded-xl object-cover"
+                  fetchPriority={i === 1 ? 'high' : 'auto'}
+                />
+                <p className="mt-2 font-serif text-lg font-semibold text-[#4A0E35] sm:text-xl">{c.name}</p>
+                <p className="text-[13px] leading-snug text-[#735467] sm:text-sm">{c.note}</p>
               </li>
             ))}
           </ul>
-        </section>
+        </div>
+      </section>
 
-        <section className="grid gap-10 md:grid-cols-2 items-start">
+      {/* Length comparison */}
+      <section aria-labelledby="compare" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <div className="max-w-2xl">
+          <h2 id="compare" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+            Choose your length
+          </h2>
+          <p className="mt-4 text-lg leading-relaxed text-[#5C4452]">
+            All four cover the same three cities. More days means shorter drives and more time at each sight.
+          </p>
+        </div>
+        <ul className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {tours.map(({ id, days, best, tour }) => (
+            <li key={id}>
+              <Link href={`/tour/${id}`} className="group block">
+                <span className="relative block overflow-hidden rounded-2xl">
+                  <img
+                    src={tour.heroImage.replace('w=1600', 'w=800')}
+                    alt={tour.title}
+                    loading="lazy"
+                    className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  />
+                </span>
+                <span className="mt-4 block font-serif text-3xl font-semibold leading-none text-[#4A0E35]">{days}</span>
+                <span className="mt-2 block text-sm text-[#735467]">{tour.duration}</span>
+                <span className="mt-1 block font-semibold leading-snug text-[#24131E] group-hover:text-[#A53A0C] group-hover:underline">
+                  {tour.title}
+                </span>
+                <span className="mt-2 block text-[15px] leading-relaxed text-[#5C4452]">{best}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Inclusions and the distances table */}
+      <section className="border-y border-[#EADBDF] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-14 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-2 lg:gap-16 lg:px-8">
           <div>
-            <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#4A0E35]">What every package includes</h2>
-            <ul className="mt-5 space-y-3">
-              {[
-                'Private AC car with driver for the whole trip',
-                'Pickup and drop at Delhi airport, station or hotel',
-                'Fuel, tolls, parking and driver allowance',
-                'Licensed guides at the Taj Mahal, Agra Fort, Amber Fort and Delhi monuments',
-                'Hotels of your chosen category with breakfast',
-              ].map((t) => (
-                <li key={t} className="flex gap-3 text-[#5C4452]">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" /> {t}
+            <h2 className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-4xl">What every package includes</h2>
+            <ul className="mt-8 divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
+              {INCLUDES.map((t) => (
+                <li key={t} className="flex items-start gap-3 py-3.5 leading-relaxed text-[#5C4452]">
+                  <span aria-hidden="true" className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#A53A0C]" />
+                  {t}
                 </li>
               ))}
             </ul>
-            <p className="mt-5 text-sm text-[#5C4452]">
-              Want monument tickets and meals included too? Our{' '}
-              <Link href="/offers" className="font-semibold text-[#A53A0C] underline underline-offset-2">offer packages</Link> include them.
+            <p className="mt-6 text-[15px] leading-relaxed text-[#5C4452]">
+              Want monument tickets and meals included too? Our <Link href="/offers" className={textLink}>offer packages</Link> include them.
             </p>
           </div>
-          <div>
-            <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#4A0E35]">Distances and drive times</h2>
-            <table className="mt-5 w-full text-sm text-left">
+          <div className="min-w-0">
+            <h2 className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-4xl">Distances and drive times</h2>
+            <table className="mt-8 w-full text-left text-[15px]">
+              <caption className="sr-only">Golden Triangle distances and drive times by road</caption>
               <thead>
-                <tr className="border-b border-[#EADBDF] text-[#4A0E35]">
-                  <th scope="col" className="py-2 pr-4">Route</th>
-                  <th scope="col" className="py-2 pr-4">Distance</th>
-                  <th scope="col" className="py-2">Drive</th>
+                <tr className="border-b border-[#E3D2D9] text-sm text-[#735467]">
+                  <th scope="col" className="py-3 pr-4 font-medium">Route</th>
+                  <th scope="col" className="py-3 pr-4 font-medium">Distance</th>
+                  <th scope="col" className="py-3 font-medium">Drive</th>
                 </tr>
               </thead>
               <tbody className="text-[#5C4452]">
-                {[
-                  ['Delhi to Agra', 'about 230 km', '3.5–4 h'],
-                  ['Agra to Jaipur', 'about 240 km', '4.5–5 h'],
-                  ['Jaipur to Delhi', 'about 280 km', '5–6 h'],
-                ].map(([r, d, t]) => (
-                  <tr key={r} className="border-b border-[#F0E6EC]">
-                    <td className="py-2 pr-4 font-semibold">{r}</td>
-                    <td className="py-2 pr-4">{d}</td>
-                    <td className="py-2">{t}</td>
+                {DISTANCES.map(([r, d, t]) => (
+                  <tr key={r} className="border-b border-[#F0E4E9]">
+                    <th scope="row" className="py-3.5 pr-4 font-semibold text-[#4A0E35]">{r}</th>
+                    <td className="py-3.5 pr-4">{d}</td>
+                    <td className="whitespace-nowrap py-3.5">{t}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="mt-4 text-sm text-[#5C4452]">
+            <p className="mt-6 text-[15px] leading-relaxed text-[#5C4452]">
               Planning the days yourself? Read our{' '}
-              <a href="/blog/golden-triangle-tour-itinerary" className="font-semibold text-[#A53A0C] underline underline-offset-2">Golden Triangle itinerary guide</a>{' '}
-              or the <a href="/blog/same-day-agra-taj-mahal-tour-from-delhi" className="font-semibold text-[#A53A0C] underline underline-offset-2">same day Agra tour</a> if you only have one day.
+              <Link href="/blog/golden-triangle-tour-itinerary" className={textLink}>Golden Triangle itinerary guide</Link>{' '}
+              or the <Link href="/blog/same-day-agra-taj-mahal-tour-from-delhi" className={textLink}>same day Agra tour</Link> if you only have one day.
             </p>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="grid gap-8 md:grid-cols-[1fr_1.2fr] items-start">
-          <div>
-            <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#4A0E35]">Golden Triangle questions</h2>
-            <p className="mt-2 text-[#5C4452]">Tell us your dates and how many are travelling, and we will suggest the right length.</p>
-            <EnquiryCtas topic="Golden Triangle tour package" variant="light" className="mt-5" />
+      {/* FAQ, mirrored in the FAQPage JSON-LD */}
+      <section aria-labelledby="faq-h" className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16 lg:px-8">
+        <div>
+          <h2 id="faq-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+            Golden Triangle questions
+          </h2>
+          <p className="mt-4 text-lg leading-relaxed text-[#5C4452]">
+            Tell us your dates and how many are travelling, and we will suggest the right length.
+          </p>
+        </div>
+        <div className="divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
+          {FAQS.map((f, i) => (
+            <details key={f.q} className="rh-faq group" open={i === 0}>
+              <summary className="flex cursor-pointer items-start justify-between gap-6 py-5 font-serif text-xl font-semibold text-[#4A0E35]">
+                {f.q}
+                <Plus className="rh-plus mt-1 h-5 w-5 shrink-0 text-[#A53A0C]" aria-hidden="true" />
+              </summary>
+              <p className="max-w-[68ch] pb-6 leading-relaxed text-[#4E3143]">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* Closing request on the plum band */}
+      <section aria-labelledby="plan-h" className="bg-[#4A0E35]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8">
+          <div className="text-white">
+            <h2 id="plan-h" className="font-serif text-3xl font-semibold leading-tight md:text-5xl">
+              Not sure between 4 and 5 days? Send your dates.
+            </h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/80">
+              We suggest the right length for your dates, then send a day-by-day plan with hotels, car and guides to your
+              WhatsApp. Nothing is booked until you say yes.
+            </p>
           </div>
-          <div className="divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
-            {FAQS.map((f) => (
-              <details key={f.q} className="py-4">
-                <summary className="cursor-pointer font-semibold text-[#4A0E35]">{f.q}</summary>
-                <p className="mt-2 text-[#5C4452] leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-      </div>
+          <LeadForm source="Golden Triangle closing form" trip={TRIP} title="Send your trip request" />
+        </div>
+      </section>
     </div>
   );
 }

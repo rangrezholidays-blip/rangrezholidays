@@ -1,256 +1,200 @@
-'use client';
-
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
-import {
-  Compass,
-  Clock,
-  MapPin,
-  CheckCircle2,
-  ArrowRight,
-  Search,
-  Sparkles,
-  Car,
-  Filter,
-} from 'lucide-react';
+import { LeadForm } from '../components/LeadForm';
 import { TOUR_PACKAGES } from '../data/toursData';
-import { useApp } from '../lib/app-context';
+import { HOME_TOUR_GROUPS } from '../data/homeContent';
 
-export const ToursPage: React.FC = () => {
-  const { onOpenBooking } = useApp();
-  const router = useRouter();
-  const pathname = usePathname();
+const thumb = (url: string) => url.replace(/w=\d+/, 'w=320');
+const shortDuration = (d: string) => d.replace(/\s*\(.*\)/, '');
 
-  // Server HTML always lists every tour (so search engines see the full catalogue);
-  // a ?category= filter in the URL is applied in the browser after load.
-  const [activeCategory, setActiveCategory] = useState<string>('all');
-  useEffect(() => {
-    const fromUrl = new URLSearchParams(window.location.search).get('category');
-    if (fromUrl) setActiveCategory(fromUrl);
-  }, []);
-  const [searchQuery, setSearchQuery] = useState<string>('');
+type Group = { id: string; heading: string; intro: string; href: string; linkLabel: string; tours: { id: string; label: string }[] };
 
-  const categories = [
-    { id: 'all', label: 'All Curated Tours' },
-    { id: 'golden-triangle', label: 'Golden Triangle' },
-    { id: 'rajasthan', label: 'Rajasthan Royalty' },
-    { id: 'char-dham', label: 'Char Dham Pilgrimage' },
-    { id: 'uttarakhand', label: 'Uttarakhand Hills & Rishikesh' },
-    { id: 'himachal', label: 'Himachal Pradesh' },
-    { id: 'same-day', label: 'Same Day Express' },
+const INTROS: Record<string, { id: string; heading: string; intro: string; linkLabel: string }> = {
+  Rajasthan: {
+    id: 'rajasthan',
+    heading: 'Rajasthan tour packages',
+    intro: 'Forts, palaces and the Thar desert: Jaipur, Udaipur, Jodhpur and Jaisalmer by private car from Delhi.',
+    linkLabel: 'Rajasthan travel guide',
+  },
+  Uttarakhand: {
+    id: 'uttarakhand',
+    heading: 'Uttarakhand tours and Char Dham Yatra packages',
+    intro: 'Char Dham and Do Dham yatra, Haridwar and Rishikesh on the Ganga, and the hill towns of Nainital and Mussoorie.',
+    linkLabel: 'Uttarakhand travel guide',
+  },
+  Himachal: {
+    id: 'himachal',
+    heading: 'Himachal tour packages',
+    intro: 'Shimla, Kullu and Manali, a Manali honeymoon, and the high road through Spiti Valley.',
+    linkLabel: 'Himachal travel guide',
+  },
+  'Day trips from Delhi': {
+    id: 'same-day',
+    heading: 'Day trips from Delhi',
+    intro: 'Out in the morning, back the same night, with a private car and driver.',
+    linkLabel: '',
+  },
+};
+
+// Golden Triangle first (the most searched), then the homepage's region groups.
+// Any tour not placed in a group is still listed at the end, so the page always shows the full catalogue.
+function buildGroups(): Group[] {
+  const groups: Group[] = [
+    {
+      id: 'golden-triangle',
+      heading: 'Golden Triangle and Taj Mahal tours',
+      intro: 'Delhi, Agra and Jaipur in one loop, or the Taj Mahal in a single day from Delhi.',
+      href: '/golden-triangle-tour-packages',
+      linkLabel: 'Golden Triangle tours in 3 to 6 days',
+      tours: [
+        { id: 'golden-triangle-classic', label: 'Golden Triangle tour package' },
+        { id: 'same-day-agra-taj-mahal', label: 'Same-day Taj Mahal tour from Delhi' },
+      ],
+    },
+    ...HOME_TOUR_GROUPS.map((g) => {
+      const meta = INTROS[g.region] ?? { id: g.region.toLowerCase().replace(/\W+/g, '-'), heading: `${g.region} tours`, intro: '', linkLabel: '' };
+      return { ...meta, href: g.href, tours: g.tours };
+    }),
   ];
+  const placed = new Set(groups.flatMap((g) => g.tours.map((t) => t.id)));
+  const rest = TOUR_PACKAGES.filter((t) => !placed.has(t.id));
+  if (rest.length) {
+    groups.push({
+      id: 'more',
+      heading: 'More tour packages',
+      intro: '',
+      href: '',
+      linkLabel: '',
+      tours: rest.map((t) => ({ id: t.id, label: t.title })),
+    });
+  }
+  return groups.map((g) => ({ ...g, tours: g.tours.filter((t) => TOUR_PACKAGES.some((p) => p.id === t.id)) }));
+}
 
-  const handleCategoryChange = (catId: string) => {
-    setActiveCategory(catId);
-    const params = new URLSearchParams(window.location.search);
-    if (catId === 'all') {
-      params.delete('category');
-    } else {
-      params.set('category', catId);
-    }
-    const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  };
+const STYLES = [
+  { href: '/travel-style/family', label: 'Family tours' },
+  { href: '/travel-style/honeymoon', label: 'Honeymoon packages' },
+  { href: '/travel-style/solo', label: 'Solo trips' },
+  { href: '/travel-style/corporate', label: 'Corporate trips' },
+  { href: '/offers/group-tour-packages-from-delhi', label: 'Group tours' },
+  { href: '/india-tours-from-uk', label: 'India tours from the UK' },
+];
 
-  const filteredTours = TOUR_PACKAGES.filter((tour) => {
-    const matchesCategory =
-      activeCategory === 'all' ? true : tour.category === activeCategory;
-
-    const matchesSearch =
-      searchQuery === ''
-        ? true
-        : tour.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          tour.destinations.some((d) =>
-            d.toLowerCase().includes(searchQuery.toLowerCase())
-          ) ||
-          tour.tagline.toLowerCase().includes(searchQuery.toLowerCase());
-
-    return matchesCategory && matchesSearch;
-  });
+export function ToursPage() {
+  const groups = buildGroups();
 
   return (
-    <div className="bg-[#FAF7F5] min-h-screen">
+    <div className="bg-[#FAF7F5]">
+      {/* Hero: the keyword headline and the enquiry form share the first screen */}
+      <section className="relative isolate overflow-hidden bg-[#24061A]">
+        <img
+          src="https://images.unsplash.com/photo-1548013146-72479768bada?q=80&w=2000&auto=format&fit=crop"
+          alt="The Taj Mahal framed by a carved gateway in Agra"
+          fetchPriority="high"
+          className="rh-photo absolute inset-0 -z-10 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(36,6,26,0.95)_0%,rgba(74,14,53,0.84)_45%,rgba(74,14,53,0.3)_100%)]" />
 
-      {/* Hero Header */}
-      <section className="relative bg-[#26071B] text-white py-14 sm:py-20 overflow-hidden">
-        <div className="absolute inset-0 z-0 opacity-40">
-          <img
-            src="https://images.unsplash.com/photo-1548013146-72479768bada?q=80&w=2000&auto=format&fit=crop"
-            alt="Rajasthan Fort & Dunes"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#26071B] via-[#26071B]/85 to-transparent" />
-        </div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFA000]/20 text-[#FFA000] border border-[#FFA000]/30 text-xs font-bold tracking-wide uppercase mb-3">
-              <Compass className="w-3.5 h-3.5" />
-              <span>Royal Private Departures</span>
-            </div>
-            <h1 className="font-serif text-3xl sm:text-5xl font-extrabold text-white leading-tight">
-              India Tour Packages from Delhi
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-14 pt-12 sm:px-6 md:pt-16 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8 lg:pb-20 lg:pt-20">
+          <div className="text-white">
+            <h1 className="font-serif text-4xl font-semibold leading-[1.05] md:text-5xl lg:text-6xl">
+              <span className="rh-line block" style={{ '--i': 0 } as React.CSSProperties}>India Tour Packages</span>
+              <span className="rh-line block" style={{ '--i': 1 } as React.CSSProperties}>from Delhi</span>
             </h1>
-            <p className="mt-3 text-sm sm:text-base text-white/85 leading-relaxed">
-              Every package is conducted with dedicated private chauffeurs, sanitized vehicles, licensed monument guides, and handpicked heritage accommodations. Prioritizing immersive cultural narratives with tailored dates.
+            <p className="rh-line mt-6 max-w-xl text-lg leading-relaxed text-white/85" style={{ '--i': 2 } as React.CSSProperties}>
+              Private tours of the Golden Triangle, Rajasthan, Char Dham, Rishikesh, Shimla, Manali and Spiti. Each one
+              has its own car and driver, licensed guides at the main monuments, hotels you choose, and dates that suit you.
             </p>
+            <nav aria-label="Tours by region" className="rh-line mt-7" style={{ '--i': 3 } as React.CSSProperties}>
+              <ul className="flex max-w-xl flex-wrap gap-x-5 gap-y-2 text-[15px] font-semibold">
+                {groups.map((g) => (
+                  <li key={g.id}>
+                    <a href={`#${g.id}`} className="whitespace-nowrap text-white underline decoration-white/35 underline-offset-4 hover:decoration-[#FFA000]">
+                      {g.heading.replace(/ (tour packages|tours.*)$/i, '') || g.heading}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
+
+          <LeadForm source="Tours listing hero form" className="rh-card" />
         </div>
       </section>
 
-      {/* Filter and Search Bar */}
-      <section className="sticky top-20 z-30 bg-white/95 backdrop-blur-md border-b border-[#EADBDF] shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-          {/* Category Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => handleCategoryChange(cat.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                  activeCategory === cat.id
-                    ? 'bg-[#4A0E35] text-white shadow-sm'
-                    : 'text-[#735467] hover:text-[#4A0E35] hover:bg-[#FAF4F8]'
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Search Box */}
-          <div className="relative min-w-[240px] sm:min-w-[280px]">
-            <Search className="w-4 h-4 text-[#735467] absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search by city, fort, or title..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#FAF4F8] border border-[#EADBDF] rounded-xl pl-9 pr-4 py-2 text-xs font-medium text-[#4A0E35] placeholder:text-[#9A7D90] focus:outline-none focus:ring-2 focus:ring-[#F05A28]"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Tour Packages Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="flex items-center justify-between mb-8">
-          <p className="text-xs font-bold text-[#735467] uppercase tracking-wider">
-            Showing {filteredTours.length} bespoke itineraries
-          </p>
-          <div className="text-xs text-[#735467] hidden sm:block">
-            ✨ No hidden costs • 100% Private Departures
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredTours.map((tour) => (
-            <div
-              key={tour.id}
-              className="bg-white rounded-3xl border border-[#EADBDF] shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between group"
-            >
+      {/* Tours grouped by region */}
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <div className="space-y-16 md:space-y-20">
+          {groups.map((g) => (
+            <section key={g.id} id={g.id} aria-labelledby={`${g.id}-h`} className="scroll-mt-24 lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
               <div>
-                {/* Image Container */}
-                <div className="relative h-60 overflow-hidden">
-                  <img
-                    src={tour.heroImage}
-                    alt={tour.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-
-                  {/* Top Badges */}
-                  <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between">
-                    <span className="px-3 py-1 rounded-full bg-[#4A0E35]/90 backdrop-blur-md text-white text-[11px] font-bold shadow-xs">
-                      {tour.tourType}
-                    </span>
-                    <span className="px-3 py-1 rounded-full bg-[#FFA000] text-[#24061A] text-[11px] font-bold shadow-xs">
-                      {tour.duration}
-                    </span>
-                  </div>
-
-                  {/* Destinations Bottom Strip */}
-                  <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center gap-1.5 text-white/90 text-xs truncate">
-                    <MapPin className="w-3.5 h-3.5 text-[#FFA000] shrink-0" />
-                    <span className="truncate font-medium">
-                      {tour.destinations.join(' • ')}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Tour Info */}
-                <div className="p-6">
-                  <h3 className="font-serif text-lg sm:text-xl font-bold text-[#4A0E35] group-hover:text-[#F05A28] transition-colors leading-snug">
-                    {tour.title}
-                  </h3>
-                  <p className="text-xs font-medium text-[#F05A28] mt-1">
-                    {tour.tagline}
-                  </p>
-
-                  <p className="text-xs text-[#523348] mt-3 line-clamp-3 leading-relaxed">
-                    {tour.overview}
-                  </p>
-
-                  {/* Highlights Bullet points */}
-                  <div className="mt-4 pt-4 border-t border-[#F0E6EC] space-y-2">
-                    <div className="text-[11px] font-bold text-[#4A0E35] uppercase tracking-wider flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-[#FFA000]" />
-                      <span>Signature Highlights</span>
-                    </div>
-                    {tour.highlights.slice(0, 3).map((hl, i) => (
-                      <div key={i} className="flex items-start gap-2 text-xs text-[#523348]">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#F05A28] shrink-0 mt-0.5" />
-                        <span className="line-clamp-1">{hl}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <h2 id={`${g.id}-h`} className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-4xl">
+                  {g.heading}
+                </h2>
+                {g.intro && <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#5C4452] md:text-base">{g.intro}</p>}
+                {g.href && g.linkLabel && (
+                  <Link href={g.href} className="mt-4 inline-block text-[15px] font-semibold text-[#A53A0C] hover:underline">
+                    {g.linkLabel}
+                  </Link>
+                )}
               </div>
 
-              {/* Bottom Actions */}
-              <div className="p-6 pt-0 border-t border-[#F0E6EC] mt-4 flex items-center gap-3">
-                <Link
-                  href={`/tour/${tour.id}`}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-[#4A0E35] hover:bg-[#380927] text-white text-xs font-bold transition-all shadow-md group cursor-pointer"
-                >
-                  <span>Explore Tour & Itinerary</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={() => onOpenBooking(tour.title)}
-                  className="py-3 px-4 rounded-xl border border-[#F05A28] text-[#F05A28] hover:bg-[#FFF5EE] text-xs font-bold transition-colors cursor-pointer"
-                >
-                  Inquire
-                </button>
-              </div>
-            </div>
+              <ul className="mt-6 border-t border-[#E3D2D9] lg:mt-0">
+                {g.tours.map(({ id, label }) => {
+                  const t = TOUR_PACKAGES.find((p) => p.id === id)!;
+                  return (
+                    <li key={id} className="border-b border-[#E3D2D9]">
+                      <Link href={`/tour/${id}`} className="group -mx-3 flex items-start gap-4 rounded-xl px-3 py-4 transition-colors hover:bg-white sm:items-center sm:gap-5">
+                        <img src={thumb(t.heroImage)} alt="" loading="lazy" className="h-20 w-24 shrink-0 rounded-lg object-cover sm:h-24 sm:w-32" />
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-serif text-xl font-semibold leading-snug text-[#24131E] group-hover:text-[#A53A0C]">{label}</h3>
+                          <span className="mt-0.5 block text-[15px] text-[#5C4452]">{t.title}</span>
+                          <span className="mt-1 block text-sm text-[#735467]">
+                            {shortDuration(t.duration)} · {t.destinations.slice(0, 5).join(', ')}
+                          </span>
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           ))}
         </div>
 
-        {filteredTours.length === 0 && (
-          <div className="bg-white rounded-3xl p-12 text-center border border-[#EADBDF] my-8">
-            <Compass className="w-12 h-12 text-[#C4B0BC] mx-auto mb-3" />
-            <h3 className="font-serif text-xl font-bold text-[#4A0E35]">
-              No tours matched your criteria
-            </h3>
-            <p className="text-xs text-[#735467] mt-1">
-              Try searching for a different destination or reset your filter.
+        <p className="mt-16 max-w-3xl text-[15px] leading-relaxed text-[#5C4452]">
+          Planning for a particular group?{' '}
+          {STYLES.map((s, i) => (
+            <span key={s.href}>
+              {i > 0 && (i === STYLES.length - 1 ? ' and ' : ', ')}
+              <Link href={s.href} className="font-semibold text-[#4A0E35] underline decoration-[#E3D2D9] underline-offset-4 hover:decoration-[#4A0E35]">
+                {s.label}
+              </Link>
+            </span>
+          ))}
+          . Only need a car?{' '}
+          <Link href="/taxi" className="font-semibold text-[#4A0E35] underline decoration-[#E3D2D9] underline-offset-4 hover:decoration-[#4A0E35]">
+            Taxi service from Delhi
+          </Link>
+          .
+        </p>
+      </div>
+
+      {/* Closing request on the plum band */}
+      <section aria-labelledby="plan-h" className="bg-[#4A0E35]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8">
+          <div className="text-white">
+            <h2 id="plan-h" className="font-serif text-3xl font-semibold leading-tight md:text-5xl">
+              Not sure which tour fits? Tell us your dates.
+            </h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/80">
+              Any of these tours can be shortened, lengthened or combined. We send a day-by-day plan with hotels, car and
+              guides to your WhatsApp. No payment is needed to get a plan, and nothing is booked until you say yes.
             </p>
-            <button
-              onClick={() => {
-                setActiveCategory('all');
-                setSearchQuery('');
-              }}
-              className="mt-4 px-5 py-2 rounded-xl bg-[#4A0E35] text-white text-xs font-bold"
-            >
-              Reset Filters
-            </button>
           </div>
-        )}
+          <LeadForm source="Tours listing closing form" title="Send your trip request" />
+        </div>
       </section>
     </div>
   );
-};
+}

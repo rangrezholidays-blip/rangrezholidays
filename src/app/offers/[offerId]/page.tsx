@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CheckCircle2 } from 'lucide-react';
-import { EnquiryCtas } from '@/components/EnquiryCtas';
+import { Plus } from 'lucide-react';
+import { LeadForm } from '@/components/LeadForm';
 import { OfferInclusions, OfferTourCards, OtherOffers } from '@/components/OfferParts';
 import { OFFERS, getOffer } from '@/data/offersData';
 import { SITE_URL } from '@/data/seoData';
@@ -20,10 +20,13 @@ export async function generateMetadata({ params }: { params: Promise<{ offerId: 
   return buildMetadata({ title: o.seoTitle, description: o.metaDescription, path: `/offers/${o.id}`, image: o.image });
 }
 
+const line = (i: number) => ({ '--i': i }) as React.CSSProperties;
+
 export default async function Page({ params }: { params: Promise<{ offerId: string }> }) {
   const { offerId } = await params;
   const o = getOffer(offerId)!;
   const url = `${SITE_URL}/offers/${o.id}`;
+  const source = `Offer page: ${o.id}`;
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -54,108 +57,164 @@ export default async function Page({ params }: { params: Promise<{ offerId: stri
     <div className="bg-[#FAF7F5]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
 
-      <section className="bg-white border-b border-[#EADBDF]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-14 grid gap-10 md:grid-cols-[1.05fr_1fr] items-center">
-          <div>
-            <nav aria-label="Breadcrumb" className="text-sm text-[#735467]">
-              <Link href="/" className="hover:underline">Home</Link> / <Link href="/offers" className="hover:underline">Offers</Link> /{' '}
-              <span>{o.name}</span>
+      {/* Hero: the offer and its facts on the left, the enquiry form on the right */}
+      <section className="relative isolate overflow-hidden bg-[#24061A]">
+        <img
+          src={o.image}
+          alt={o.imageAlt}
+          fetchPriority="high"
+          className="rh-photo absolute inset-0 -z-10 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(36,6,26,0.95)_0%,rgba(74,14,53,0.86)_50%,rgba(74,14,53,0.4)_100%)]" />
+
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-14 pt-10 sm:px-6 md:pt-14 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8 lg:pb-20">
+          <div className="min-w-0 text-white">
+            <nav aria-label="Breadcrumb" className="text-sm text-white/70">
+              <Link href="/" className="hover:text-white hover:underline">Home</Link> /{' '}
+              <Link href="/offers" className="hover:text-white hover:underline">Offers</Link> / <span>{o.name}</span>
             </nav>
-            <p className="mt-6 font-serif font-bold text-[#F05A28] text-5xl md:text-6xl leading-none">{o.headline}</p>
-            <h1 className="mt-4 font-serif text-3xl md:text-4xl font-bold text-[#4A0E35] leading-tight">{o.h1}</h1>
-            <p className="mt-4 text-lg text-[#5C4452] leading-relaxed max-w-xl">{o.intro}</p>
-            <dl className="mt-6 grid sm:grid-cols-2 gap-x-6 gap-y-3 max-w-xl">
+            <p className="rh-line mt-6 font-serif text-5xl font-semibold leading-none text-[#FFA000] md:text-7xl" style={line(0)}>
+              {o.headline}
+            </p>
+            <h1 className="rh-line mt-5 max-w-2xl font-serif text-3xl font-semibold leading-[1.1] md:text-4xl lg:text-5xl" style={line(1)}>
+              {o.h1}
+            </h1>
+            <p className="rh-line mt-5 max-w-xl text-lg leading-relaxed text-white/85" style={line(2)}>
+              {o.intro}
+            </p>
+            <dl className="rh-line mt-7 grid max-w-xl gap-x-8 gap-y-4 sm:grid-cols-2" style={line(3)}>
               {o.facts.map((f) => (
-                <div key={f.label} className="border-t border-[#EADBDF] pt-3">
-                  <dt className="text-xs font-semibold text-[#735467]">{f.label}</dt>
-                  <dd className="mt-0.5 font-semibold text-[#4A0E35]">{f.value}</dd>
+                <div key={f.label} className="border-t border-white/20 pt-3">
+                  <dt className="text-sm text-white/65">{f.label}</dt>
+                  <dd className="mt-0.5 font-semibold text-white">{f.value}</dd>
                 </div>
               ))}
             </dl>
-            <EnquiryCtas topic={`Offer: ${o.name}`} variant="light" className="mt-7" />
           </div>
-          <div className="relative">
-            <img src={o.image.replace('w=1600', 'w=1200')} alt={o.imageAlt} fetchPriority="high" className="w-full aspect-[4/5] object-cover rounded-2xl" />
-            <img
-              src={o.secondImage}
-              alt={o.secondImageAlt}
-              loading="lazy"
-              className="hidden md:block absolute -bottom-8 -left-8 w-44 aspect-square object-cover rounded-xl border-4 border-white shadow-lg"
-            />
-          </div>
+
+          <LeadForm
+            source={source}
+            trip={o.name}
+            title="Claim this offer"
+            note="Send your dates and group size. We reply with a quote, usually the same day."
+            className="rh-card"
+          />
         </div>
       </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 space-y-14">
-        <section className="max-w-3xl">
-          <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#4A0E35]">How the offer works</h2>
-          <ul className="mt-5 space-y-3">
+      {/* How it works, with the one supporting photo */}
+      <section aria-labelledby="how-h" className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-16 lg:px-8">
+        <div>
+          <h2 id="how-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+            How the offer works
+          </h2>
+          <ul className="mt-8 divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
             {o.details.map((d) => (
-              <li key={d} className="flex gap-3 text-[#5C4452] leading-relaxed">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" /> {d}
+              <li key={d} className="flex items-start gap-3 py-4 text-[17px] leading-relaxed text-[#5C4452]">
+                <span aria-hidden="true" className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#A53A0C]" />
+                {d}
               </li>
             ))}
           </ul>
-        </section>
+        </div>
+        <img
+          src={o.secondImage}
+          alt={o.secondImageAlt}
+          loading="lazy"
+          className="aspect-[4/3] w-full rounded-2xl object-cover lg:aspect-[4/5]"
+        />
+      </section>
 
-        <OfferInclusions />
+      <div className="border-y border-[#EADBDF] bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+          <OfferInclusions />
+        </div>
+      </div>
 
-        <section>
-          <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#4A0E35]">Tours this offer works well with</h2>
-          <p className="mt-2 text-[#5C4452]">Open a tour to see the day-by-day plan, then ask for your quote with the offer applied.</p>
-          <div className="mt-6">
-            <OfferTourCards ids={o.tours} />
-          </div>
-          {o.extraLinks.length > 0 && (
-            <p className="mt-6 text-sm text-[#5C4452]">
-              Also useful:{' '}
-              {o.extraLinks.map((l, i) => (
-                <span key={l.href}>
-                  {i > 0 && ', '}
-                  <Link href={l.href} className="font-semibold text-[#A53A0C] underline underline-offset-2 hover:text-[#4A0E35]">
-                    {l.label}
-                  </Link>
-                </span>
-              ))}
-            </p>
-          )}
-        </section>
+      {/* Tours the offer suits */}
+      <section aria-labelledby="tours-h" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <div className="max-w-2xl">
+          <h2 id="tours-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+            Tours this offer works well with
+          </h2>
+          <p className="mt-4 text-lg leading-relaxed text-[#5C4452]">
+            Open a tour to see the day-by-day plan, then ask for your quote with the offer applied.
+          </p>
+        </div>
+        <div className="mt-10">
+          <OfferTourCards ids={o.tours} />
+        </div>
+        {o.extraLinks.length > 0 && (
+          <p className="mt-8 text-[15px] text-[#5C4452]">
+            Also useful:{' '}
+            {o.extraLinks.map((l, i) => (
+              <span key={l.href}>
+                {i > 0 && ', '}
+                <Link href={l.href} className="font-semibold text-[#4A0E35] underline decoration-[#E3D2D9] underline-offset-4 hover:decoration-[#4A0E35]">
+                  {l.label}
+                </Link>
+              </span>
+            ))}
+            .
+          </p>
+        )}
+      </section>
 
-        <section className="grid gap-10 md:grid-cols-2">
+      {/* FAQ (mirrored in the FAQPage JSON-LD) and terms */}
+      <section aria-labelledby="faq-h" className="border-t border-[#EADBDF] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 lg:px-8">
           <div>
-            <h2 className="font-serif text-2xl font-bold text-[#4A0E35]">Questions about this offer</h2>
-            <div className="mt-4 divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
-              {o.faq.map((f) => (
-                <details key={f.q} className="py-4">
-                  <summary className="cursor-pointer font-semibold text-[#4A0E35]">{f.q}</summary>
-                  <p className="mt-2 text-[#5C4452] leading-relaxed">{f.a}</p>
+            <h2 id="faq-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-4xl">
+              Questions about this offer
+            </h2>
+            <div className="mt-8 divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
+              {o.faq.map((f, i) => (
+                <details key={f.q} className="rh-faq group" open={i === 0}>
+                  <summary className="flex cursor-pointer items-start justify-between gap-6 py-5 font-serif text-xl font-semibold text-[#4A0E35]">
+                    {f.q}
+                    <Plus className="rh-plus mt-1 h-5 w-5 shrink-0 text-[#A53A0C]" aria-hidden="true" />
+                  </summary>
+                  <p className="max-w-[68ch] pb-6 leading-relaxed text-[#4E3143]">{f.a}</p>
                 </details>
               ))}
             </div>
           </div>
           <div>
-            <h2 className="font-serif text-2xl font-bold text-[#4A0E35]">Terms</h2>
-            <ul className="mt-4 space-y-2 text-sm text-[#5C4452] list-disc pl-5">
+            <h2 className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-4xl">Terms</h2>
+            <ul className="mt-8 list-disc space-y-3 pl-5 text-[15px] leading-relaxed text-[#5C4452] marker:text-[#A53A0C]">
               {o.terms.map((t) => (
                 <li key={t}>{t}</li>
               ))}
               <li>Offers apply to new bookings and are confirmed in writing on your quote.</li>
             </ul>
-            <div className="mt-6 rounded-2xl bg-white border border-[#EADBDF] p-6">
-              <p className="font-serif text-xl font-bold text-[#4A0E35]">Claim this offer</p>
-              <p className="mt-1 text-sm text-[#5C4452]">Send your dates and group size. We reply with a quote, usually the same day.</p>
-              <EnquiryCtas topic={`Offer: ${o.name}`} variant="light" className="mt-4" />
-            </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section>
-          <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#4A0E35]">Other offers</h2>
-          <div className="mt-6">
-            <OtherOffers current={o.id} />
+      <section aria-labelledby="other-h" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <h2 id="other-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+          Other offers
+        </h2>
+        <div className="mt-10">
+          <OtherOffers current={o.id} />
+        </div>
+      </section>
+
+      {/* Closing request on the plum band */}
+      <section aria-labelledby="plan-h" className="bg-[#4A0E35]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8">
+          <div className="text-white">
+            <h2 id="plan-h" className="font-serif text-3xl font-semibold leading-tight md:text-5xl">
+              Tell us your dates. We confirm the offer on your quote.
+            </h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/80">
+              A day-by-day plan, the hotels, the car and the guides, sent to your WhatsApp. Nothing is booked until you
+              say yes.
+            </p>
           </div>
-        </section>
-      </div>
+          <LeadForm source={source} trip={o.name} title="Send your trip request" />
+        </div>
+      </section>
     </div>
   );
 }

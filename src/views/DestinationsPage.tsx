@@ -1,247 +1,173 @@
-'use client';
-
-import React, { useState } from 'react';
 import Link from 'next/link';
-import { MapPin, Compass, ArrowRight, Sun, Car, Shield, Sparkles, CheckCircle2 } from 'lucide-react';
+import { LeadForm } from '../components/LeadForm';
 import { DESTINATIONS_DATA } from '../data/destinationsData';
 import { TOUR_PACKAGES } from '../data/toursData';
-import { useApp } from '../lib/app-context';
 
-export const DestinationsPage: React.FC = () => {
-  const { onOpenBooking } = useApp();
-  const [selectedFilter, setSelectedFilter] = useState<string>('all');
+const thumb = (url: string) => url.replace(/w=\d+/, 'w=240');
+const shortTitle = (title: string) => title.split('—')[0].trim();
+const shortDuration = (d: string) => d.replace(/\s*\(.*\)/, '');
 
-  const filteredDestinations =
-    selectedFilter === 'all'
-      ? DESTINATIONS_DATA
-      : DESTINATIONS_DATA.filter((d) => d.id === selectedFilter);
-
+export function DestinationsPage() {
   return (
-    <div className="bg-[#FAF7F5] min-h-screen">
+    <div className="bg-[#FAF7F5]">
+      {/* Hero: the headline and the enquiry form share the first screen. */}
+      <section className="relative isolate overflow-hidden bg-[#24061A]">
+        <img
+          src="https://images.unsplash.com/photo-1599661046289-e31897846e41?q=80&w=2000&auto=format&fit=crop"
+          alt="A Rajasthan palace facade, one of the heritage sights on a North India tour"
+          fetchPriority="high"
+          className="rh-photo absolute inset-0 -z-10 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(36,6,26,0.94)_0%,rgba(74,14,53,0.84)_45%,rgba(74,14,53,0.3)_100%)]" />
 
-      {/* Hero Header */}
-      <section className="relative bg-[#26071B] text-white py-16 sm:py-24 overflow-hidden">
-        <div className="absolute inset-0 z-0 opacity-40">
-          <img
-            src="https://images.unsplash.com/photo-1599661046289-e31897846e41?q=80&w=2000&auto=format&fit=crop"
-            alt="Royal India Heritage"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#26071B] via-[#26071B]/80 to-transparent" />
-        </div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFA000]/20 text-[#FFA000] border border-[#FFA000]/30 text-xs font-bold tracking-wide uppercase mb-4">
-              <Compass className="w-3.5 h-3.5" />
-              <span>India’s Most Iconic Cultural Circuits</span>
-            </div>
-            <h1 className="font-serif text-3xl sm:text-5xl font-extrabold text-white leading-tight">
-              Destinations of India’s Grandeur & Mystique
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-14 pt-12 sm:px-6 md:pt-16 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8 lg:pb-20 lg:pt-20">
+          <div className="min-w-0 text-white">
+            <h1 className="font-serif text-4xl font-semibold leading-[1.05] md:text-5xl lg:text-6xl">
+              <span className="rh-line block" style={{ '--i': 0 } as React.CSSProperties}>North India destinations</span>
+              <span className="rh-line block" style={{ '--i': 1 } as React.CSSProperties}>for private tours from Delhi</span>
             </h1>
-            <p className="mt-4 text-base sm:text-lg text-white/80 leading-relaxed">
-              Explore the timeless imperial monuments of Delhi, the ethereal marble poetry of Agra, the royal desert citadels of Rajasthan, the divine Himalayan shrines of Uttarakhand, and the crisp alpine serenity of Himachal Pradesh.
+            <p className="rh-line mt-6 max-w-xl text-lg leading-relaxed text-white/85" style={{ '--i': 2 } as React.CSSProperties}>
+              Explore the timeless imperial monuments of Delhi, the marble of the Taj Mahal in Agra, the desert forts of
+              Rajasthan, the Himalayan shrines of Uttarakhand and the hill towns of Himachal Pradesh. Every trip starts in
+              Delhi, with your own car and driver.
             </p>
+            <nav aria-label="Regions on this page" className="rh-line mt-7" style={{ '--i': 3 } as React.CSSProperties}>
+              <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-semibold">
+                {DESTINATIONS_DATA.map((d) => (
+                  <li key={d.id}>
+                    <a href={`#${d.id}`} className="whitespace-nowrap text-white underline decoration-white/30 underline-offset-4 hover:decoration-[#FFA000]">
+                      {d.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
+
+          <LeadForm source="Destinations index hero form" trip="Not sure yet, help me plan" className="rh-card" />
         </div>
       </section>
 
-      {/* Destination Filter Tabs */}
-      <section className="sticky top-20 z-30 bg-white/90 backdrop-blur-md border-b border-[#EADBDF] shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between overflow-x-auto no-scrollbar gap-2">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setSelectedFilter('all')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                selectedFilter === 'all'
-                  ? 'bg-[#4A0E35] text-white shadow-sm'
-                  : 'text-[#735467] hover:text-[#4A0E35] hover:bg-[#FAF4F8]'
-              }`}
+      {/* One block per region: photo, answer-first facts, sights, and its tours */}
+      <div>
+        {DESTINATIONS_DATA.map((dest, idx) => {
+          const tours = TOUR_PACKAGES.filter((t) => dest.popularTours.includes(t.id));
+          const reversed = idx % 2 === 1;
+          return (
+            <section
+              key={dest.id}
+              id={dest.id}
+              aria-labelledby={`${dest.id}-h`}
+              className={`scroll-mt-24 ${idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF7F5]'}`}
             >
-              All 5 Regions
-            </button>
-            {DESTINATIONS_DATA.map((dest) => (
-              <button
-                key={dest.id}
-                onClick={() => setSelectedFilter(dest.id)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                  selectedFilter === dest.id
-                    ? 'bg-[#F05A28] text-white shadow-sm'
-                    : 'text-[#735467] hover:text-[#F05A28] hover:bg-[#FAF4F8]'
-                }`}
-              >
-                {dest.name}
-              </button>
-            ))}
-          </div>
+              <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-2 lg:gap-16 lg:px-8">
+                <div className={`min-w-0 ${reversed ? 'lg:order-2' : ''}`}>
+                  <img
+                    src={dest.heroImage}
+                    alt={`${dest.name}, ${dest.state}`}
+                    loading="lazy"
+                    className="aspect-[4/3] w-full rounded-2xl object-cover"
+                  />
+                  <p className="mt-3 text-sm text-[#735467]">{dest.tagline}</p>
+                </div>
 
-          <button
-            onClick={() => onOpenBooking()}
-            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#4A0E35] to-[#F05A28] text-white text-xs font-bold shadow-xs hover:brightness-110 shrink-0 cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Customize Multi-City Journey</span>
-          </button>
-        </div>
-      </section>
+                <div className={`min-w-0 ${reversed ? 'lg:order-1' : ''}`}>
+                  <h2 id={`${dest.id}-h`} className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+                    {dest.name}
+                  </h2>
 
-      {/* Destinations List */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="space-y-16">
-          {filteredDestinations.map((dest, idx) => {
-            const connectedTours = TOUR_PACKAGES.filter((t) =>
-              dest.popularTours.includes(t.id)
-            );
-
-            const isReversed = idx % 2 === 1;
-
-            return (
-              <article
-                key={dest.id}
-                className="bg-white rounded-3xl border border-[#EADBDF] shadow-md overflow-hidden hover:shadow-xl transition-all duration-300"
-              >
-                <div className={`grid grid-cols-1 lg:grid-cols-12 ${isReversed ? 'lg:flex-row-reverse' : ''}`}>
-                  {/* Visual Gallery Column */}
-                  <div className={`lg:col-span-6 relative min-h-[340px] sm:min-h-[420px] ${isReversed ? 'lg:order-2' : ''}`}>
-                    <img
-                      src={dest.heroImage}
-                      alt={dest.name}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent lg:hidden" />
-
-                    {/* Regional Badges */}
-                    <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-                      <span className="px-3 py-1 rounded-full bg-[#4A0E35]/90 text-white backdrop-blur-md text-[11px] font-bold tracking-wide">
-                        {dest.state}
-                      </span>
-                    </div>
-
-                    <div className="absolute bottom-4 left-4 right-4 text-white lg:hidden">
-                      <h2 className="font-serif text-2xl font-bold">{dest.name}</h2>
-                      <p className="text-xs text-white/80">{dest.tagline}</p>
-                    </div>
-                  </div>
-
-                  {/* Narrative Information Column */}
-                  <div className={`lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-between ${isReversed ? 'lg:order-1' : ''}`}>
+                  <dl className="mt-5 grid gap-x-8 gap-y-3 border-y border-[#EADBDF] py-4 text-[15px] sm:grid-cols-2">
                     <div>
-                      <div className="hidden lg:block">
-                        <div className="flex items-center gap-2 text-xs font-bold text-[#F05A28] uppercase tracking-wider mb-2">
-                          <MapPin className="w-3.5 h-3.5" />
-                          <span>{dest.state}</span>
-                        </div>
-                        <h2 className="font-serif text-3xl font-extrabold text-[#4A0E35]">
-                          {dest.name}
-                        </h2>
-                        <p className="text-sm font-semibold text-[#F05A28] mt-1">
-                          {dest.tagline}
-                        </p>
-                      </div>
+                      <dt className="text-sm text-[#735467]">Best time to visit</dt>
+                      <dd className="font-semibold text-[#24131E]">{dest.bestTimeToVisit.split('(')[0].trim()}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-sm text-[#735467]">Recommended car</dt>
+                      <dd className="font-semibold text-[#24131E]">{dest.recommendedVehicles[0]}</dd>
+                    </div>
+                  </dl>
 
-                      <p className="text-xs sm:text-sm text-[#4E3143] leading-relaxed mt-4">
-                        {dest.overview}
-                      </p>
+                  <p className="mt-5 max-w-[68ch] text-[15px] leading-relaxed text-[#5C4452]">{dest.overview}</p>
 
-                      {/* Top Landmarks Preview */}
-                      <div className="mt-6">
-                        <h3 className="text-xs font-bold text-[#4A0E35] uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5 text-[#FFA000]" />
-                          <span>Signature Highlights & Experiences</span>
-                        </h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {dest.topAttractions.slice(0, 4).map((att, i) => (
-                            <div
-                              key={i}
-                              className="flex items-start gap-2 text-xs text-[#523348] bg-[#FAF4F8] p-2.5 rounded-xl border border-[#F0E6EC]"
+                  <h3 className="mt-7 font-serif text-xl font-semibold text-[#4A0E35]">Highlights in {dest.name}</h3>
+                  <p className="mt-2 max-w-[68ch] text-[15px] leading-relaxed text-[#5C4452]">
+                    {dest.topAttractions.slice(0, 4).map((a) => a.name).join(', ')}.
+                  </p>
+
+                  {tours.length > 0 && (
+                    <>
+                      <h3 className="mt-7 border-b border-[#E3D2D9] pb-2 font-serif text-xl font-semibold text-[#4A0E35]">
+                        {dest.name} tours from Delhi
+                      </h3>
+                      <ul>
+                        {tours.map((t) => (
+                          <li key={t.id}>
+                            <Link
+                              href={`/tour/${t.id}`}
+                              className="-mx-3 flex items-center gap-4 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#F6EEF1]"
                             >
-                              <CheckCircle2 className="w-3.5 h-3.5 text-[#F05A28] shrink-0 mt-0.5" />
-                              <span className="font-semibold">{att.name}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Climate & Vehicle Info */}
-                      <div className="mt-6 flex flex-wrap gap-4 pt-4 border-t border-[#F0E6EC] text-xs text-[#735467]">
-                        <div className="flex items-center gap-1.5">
-                          <Sun className="w-4 h-4 text-[#FFA000]" />
-                          <span><strong>Best Time:</strong> {dest.bestTimeToVisit.split('(')[0]}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Car className="w-4 h-4 text-[#F05A28]" />
-                          <span><strong>Recommended:</strong> {dest.recommendedVehicles[0]}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Actions & Tour Links */}
-                    <div className="mt-8 pt-6 border-t border-[#EADBDF] flex flex-wrap items-center justify-between gap-4">
-                      <div className="flex flex-wrap gap-2">
-                        {connectedTours.map((tour) => (
-                          <Link
-                            key={tour.id}
-                            href={`/tour/${tour.id}`}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAF4F8] hover:bg-[#F0E6EC] text-[#4A0E35] text-xs font-bold border border-[#EADBDF] transition-colors"
-                          >
-                            <span>{tour.title.split('—')[0].trim()}</span>
-                            <ArrowRight className="w-3 h-3 text-[#F05A28]" />
-                          </Link>
+                              <img src={thumb(t.heroImage)} alt="" loading="lazy" className="h-14 w-[4.5rem] shrink-0 rounded-lg object-cover" />
+                              <span className="min-w-0 flex-1">
+                                <span className="block font-semibold leading-snug text-[#24131E]">{shortTitle(t.title)}</span>
+                                <span className="mt-0.5 block truncate text-sm text-[#735467]">{t.destinations.slice(0, 4).join(', ')}</span>
+                              </span>
+                              <span className="hidden shrink-0 text-sm text-[#5C4452] sm:block">{shortDuration(t.duration)}</span>
+                            </Link>
+                          </li>
                         ))}
-                      </div>
+                      </ul>
+                    </>
+                  )}
 
-                      <div className="flex items-center gap-3 w-full sm:w-auto">
-                        <Link
-                          href={`/destination/${dest.id}`}
-                          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A0E35] hover:bg-[#380927] text-white text-xs font-bold transition-all shadow-md group cursor-pointer"
-                        >
-                          <span>Explore {dest.name} Guide</span>
-                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                        </Link>
-                        <button
-                          onClick={() => onOpenBooking(dest.name)}
-                          className="px-4 py-2.5 rounded-xl border border-[#F05A28] text-[#F05A28] hover:bg-[#FFF5EE] text-xs font-bold transition-colors cursor-pointer"
-                        >
-                          Plan Trip
-                        </button>
-                      </div>
-                    </div>
+                  <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-semibold">
+                    <Link href={`/destination/${dest.id}`} className="whitespace-nowrap text-[#A53A0C] hover:underline">
+                      {dest.name} travel guide and tours
+                    </Link>
+                    <a href="#plan" className="whitespace-nowrap text-[#4A0E35] hover:underline">
+                      Plan a {dest.name} trip
+                    </a>
                   </div>
                 </div>
-              </article>
-            );
-          })}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      {/* Getting around: links to taxis and all tours */}
+      <section aria-labelledby="travel-h" className="border-t border-[#EADBDF] bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+          <h2 id="travel-h" className="max-w-3xl font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-4xl">
+            Seamless intercity travel across all 5 key circuits
+          </h2>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#5C4452]">
+            Whether you drive the Yamuna Expressway between Delhi and Agra or the mountain roads of Himachal and
+            Uttarakhand, one car and driver stays with you for the whole trip. Combine regions, such as Agra with
+            Rajasthan, and we plan the route between them.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-semibold">
+            <Link href="/tours" className="text-[#A53A0C] hover:underline">All tour packages</Link>
+            <Link href="/golden-triangle-tour-packages" className="text-[#A53A0C] hover:underline">Golden Triangle tours</Link>
+            <Link href="/taxi" className="text-[#A53A0C] hover:underline">Taxi service and cars</Link>
+          </div>
         </div>
       </section>
 
-      {/* Why Travel With Rangrez Holidays */}
-      <section className="bg-white border-t border-[#EADBDF] py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#4A0E35]">
-            Seamless Intercity Travel Across All 5 Key Circuits
-          </h3>
-          <p className="mt-2 text-xs sm:text-sm text-[#735467] max-w-2xl mx-auto">
-            Whether cruising along the Yamuna Expressway between Delhi and Agra or navigating the high mountain passes of Himachal and Uttarakhand, our sanitized company-owned fleet and seasoned chauffeurs ensure royal comfort at every mile.
-          </p>
-
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <Link
-              href="/taxi"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#4A0E35] to-[#F05A28] text-white text-xs font-bold shadow-md hover:brightness-110 transition-all cursor-pointer"
-            >
-              <Car className="w-4 h-4" />
-              <span>Explore Chauffeur Taxi Fleet</span>
-            </Link>
-            <Link
-              href="/tours"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-[#4A0E35] text-[#4A0E35] hover:bg-[#FAF4F8] text-xs font-bold transition-colors cursor-pointer"
-            >
-              <span>View All Tour Packages</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+      {/* Closing request: the same form, on the plum band */}
+      <section id="plan" aria-labelledby="plan-h" className="scroll-mt-24 bg-[#4A0E35]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8">
+          <div className="text-white">
+            <h2 id="plan-h" className="font-serif text-4xl font-semibold leading-tight md:text-5xl">
+              Not sure which region to pick?
+            </h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/80">
+              Tell us your dates and what you would like to see. We will suggest a route, the hotels, the car and the
+              guides, and send it to your WhatsApp. Nothing is booked until you say yes.
+            </p>
           </div>
+          <LeadForm source="Destinations index closing form" title="Send your trip request" />
         </div>
       </section>
     </div>
   );
-};
+}

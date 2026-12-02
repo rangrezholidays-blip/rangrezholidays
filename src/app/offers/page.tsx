@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { EnquiryCtas } from '@/components/EnquiryCtas';
+import { Plus } from 'lucide-react';
+import { LeadForm } from '@/components/LeadForm';
 import { OfferInclusions, OfferTile } from '@/components/OfferParts';
 import { OFFERS } from '@/data/offersData';
 import { SITE_URL } from '@/data/seoData';
@@ -18,6 +19,8 @@ const FAQS = [
   { q: 'What do offer packages include?', a: 'Arrival and departure by car, hotel with meals, a taxi for the whole trip, a guide and escort, and monument entry tickets.' },
   { q: 'Why don’t you show prices?', a: 'Every trip is private and planned around your dates, hotels, vehicle and group size, so we send a personal quote, usually the same day on WhatsApp.' },
 ];
+
+const line = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
 export default function Page() {
   const [lead, ...rest] = OFFERS;
@@ -47,65 +50,117 @@ export default function Page() {
     <div className="bg-[#FAF7F5]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
 
-      {/* Lead offer: the photo and the number carry the page */}
-      <section className="relative isolate overflow-hidden bg-[#24061A] text-white">
-        <img src={lead.image} alt={lead.imageAlt} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-55" fetchPriority="high" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#24061A] via-[#24061A]/80 to-transparent" />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-24">
-          <nav aria-label="Breadcrumb" className="text-sm text-white/70">
-            <Link href="/" className="hover:underline">Home</Link> / <span>Offers</span>
-          </nav>
-          <h1 className="mt-6 font-serif text-3xl md:text-4xl font-bold max-w-xl leading-tight">India tour offers from Delhi</h1>
-          <div className="mt-8 max-w-xl">
-            <p className="font-serif font-bold leading-none text-[#FFA000] text-[5.5rem] md:text-[8rem]">25% off</p>
-            <p className="mt-3 text-xl md:text-2xl font-semibold">All tours and taxi for New Year 2027</p>
-            <p className="mt-2 text-white/85">Book by 31 December 2026 for travel from 20 December 2026 to 15 January 2027.</p>
-            <div className="mt-6 flex flex-wrap items-center gap-4">
-              <EnquiryCtas topic="New Year offer: 25% off" />
-            </div>
-            <Link href={`/offers/${lead.id}`} className="mt-5 inline-block text-sm font-semibold underline underline-offset-4 hover:text-[#FFA000]">
+      {/* Hero: the lead offer on the left, the enquiry form on the right */}
+      <section className="relative isolate overflow-hidden bg-[#24061A]">
+        <img
+          src={lead.image}
+          alt={lead.imageAlt}
+          fetchPriority="high"
+          className="rh-photo absolute inset-0 -z-10 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(36,6,26,0.94)_0%,rgba(74,14,53,0.84)_45%,rgba(74,14,53,0.35)_100%)]" />
+
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-14 pt-10 sm:px-6 md:pt-14 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8 lg:pb-20">
+          <div className="min-w-0 text-white">
+            <nav aria-label="Breadcrumb" className="text-sm text-white/70">
+              <Link href="/" className="hover:text-white hover:underline">Home</Link> / <span>Offers</span>
+            </nav>
+            <h1 className="rh-line mt-6 max-w-xl font-serif text-4xl font-semibold leading-[1.05] md:text-5xl" style={line(0)}>
+              India tour offers from Delhi
+            </h1>
+            <p className="rh-line mt-8 font-serif text-[5rem] font-semibold leading-none text-[#FFA000] md:text-[7.5rem]" style={line(1)}>
+              25% off
+            </p>
+            <p className="rh-line mt-3 font-serif text-2xl font-semibold md:text-3xl" style={line(2)}>
+              All tours and taxi for New Year 2027
+            </p>
+            <p className="rh-line mt-3 max-w-xl text-lg leading-relaxed text-white/85" style={line(3)}>
+              Book by 31 December 2026 for travel from 20 December 2026 to 15 January 2027.
+            </p>
+            <Link
+              href={`/offers/${lead.id}`}
+              className="rh-line mt-6 inline-block text-[15px] font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-[#FFA000]"
+              style={line(4)}
+            >
               See what the New Year offer includes
             </Link>
           </div>
+
+          <LeadForm
+            source={`Offer page: ${lead.id}`}
+            trip={lead.name}
+            title="Claim 25% off your trip"
+            note="Send your dates and group size. We reply with a quote showing the offer, usually the same day."
+            className="rh-card"
+          />
         </div>
       </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 space-y-14">
-        <section aria-labelledby="more-offers">
-          <h2 id="more-offers" className="font-serif text-2xl md:text-3xl font-bold text-[#4A0E35]">More ways to save</h2>
-          <p className="mt-2 text-[#5C4452] max-w-2xl">Each offer is confirmed in writing on your quote. Most can be combined.</p>
-          <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {rest.map((o) => (
-              <li key={o.id}>
-                <OfferTile offer={o} />
-                <p className="mt-3 text-sm text-[#5C4452] leading-relaxed">{o.intro}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {/* The other offers as photo tiles */}
+      <section aria-labelledby="more-offers" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <div className="max-w-2xl">
+          <h2 id="more-offers" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+            More ways to save
+          </h2>
+          <p className="mt-4 text-lg leading-relaxed text-[#5C4452]">Each offer is confirmed in writing on your quote. Most can be combined.</p>
+        </div>
+        <ul className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {rest.map((o) => (
+            <li key={o.id}>
+              <OfferTile offer={o} />
+              <p className="mt-3 text-[15px] leading-relaxed text-[#5C4452]">{o.intro}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <OfferInclusions />
+      <div className="border-y border-[#EADBDF] bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+          <OfferInclusions />
+        </div>
+      </div>
 
-        <section className="grid gap-8 md:grid-cols-[1fr_1.2fr] items-start">
-          <div>
-            <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#4A0E35]">Offer questions</h2>
-            <p className="mt-2 text-[#5C4452]">Still unsure which offer fits? Send us your dates and we will tell you.</p>
-            <EnquiryCtas topic="Tour offer" variant="light" className="mt-5" />
-          </div>
+      {/* FAQ, mirrored in the FAQPage JSON-LD */}
+      <section aria-labelledby="faq-h" className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16 lg:px-8">
+        <div>
+          <h2 id="faq-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+            Offer questions
+          </h2>
+          <p className="mt-4 text-lg leading-relaxed text-[#5C4452]">Still unsure which offer fits? Send us your dates and we will tell you.</p>
+        </div>
+        <div>
           <div className="divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
-            {FAQS.map((f) => (
-              <details key={f.q} className="py-4 group">
-                <summary className="cursor-pointer font-semibold text-[#4A0E35]">{f.q}</summary>
-                <p className="mt-2 text-[#5C4452] leading-relaxed">{f.a}</p>
+            {FAQS.map((f, i) => (
+              <details key={f.q} className="rh-faq group" open={i === 0}>
+                <summary className="flex cursor-pointer items-start justify-between gap-6 py-5 font-serif text-xl font-semibold text-[#4A0E35]">
+                  {f.q}
+                  <Plus className="rh-plus mt-1 h-5 w-5 shrink-0 text-[#A53A0C]" aria-hidden="true" />
+                </summary>
+                <p className="max-w-[68ch] pb-6 leading-relaxed text-[#4E3143]">{f.a}</p>
               </details>
             ))}
           </div>
-        </section>
+          <p className="mt-6 text-sm text-[#735467]">
+            Offers apply to new bookings, are subject to availability and are confirmed in writing on your quote.
+          </p>
+        </div>
+      </section>
 
-        <p className="text-xs text-[#735467]">
-          Offers apply to new bookings, are subject to availability and are confirmed in writing on your quote.
-        </p>
-      </div>
+      {/* Closing request on the plum band */}
+      <section aria-labelledby="plan-h" className="bg-[#4A0E35]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8">
+          <div className="text-white">
+            <h2 id="plan-h" className="font-serif text-3xl font-semibold leading-tight md:text-5xl">
+              Tell us your dates. We apply the offers that fit.
+            </h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/80">
+              Pick a trip, or choose “Not sure yet” and we suggest one. Your quote shows every offer that applies, in
+              writing, before you pay anything.
+            </p>
+          </div>
+          <LeadForm source="Offers page closing form" title="Send your trip request" />
+        </div>
+      </section>
     </div>
   );
 }

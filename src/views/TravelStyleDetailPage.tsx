@@ -1,611 +1,359 @@
 'use client';
 
-import React, { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import {
-  ArrowLeft,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  MapPin,
-  MessageSquare,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  Users,
-  ChevronDown,
-  ChevronUp,
-  Car,
-  ArrowRight,
-} from 'lucide-react';
+import { ChevronRight, Plus } from 'lucide-react';
+import { LeadForm } from '../components/LeadForm';
 import { TRAVEL_STYLES_DATA } from '../data/travelStylesData';
 import { TOUR_PACKAGES } from '../data/toursData';
 import { TAXI_FLEET } from '../data/taxiData';
-import { TourPackage, TaxiVehicle } from '../types';
-import { useApp } from '../lib/app-context';
+import { SITE_URL } from '../data/seoData';
+import { whatsappLink } from '../lib/site';
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=1600&auto=format&fit=crop';
 
+// 'friends' was retired (it 308-redirects to the group-tour offer), so it is never linked.
+const LIVE_STYLES = TRAVEL_STYLES_DATA.filter((s) => s.id !== 'friends');
+const GROUP_TOURS_HREF = '/offers/group-tour-packages-from-delhi';
+
+// Keyword h1 per style ("family tour packages from delhi", "honeymoon packages from delhi", ...).
+const H1_OVERRIDES: Record<string, string> = {
+  family: 'Family tour packages from Delhi',
+  honeymoon: 'Honeymoon packages from Delhi',
+  solo: 'Solo travel packages from Delhi',
+  corporate: 'Corporate tour packages from Delhi',
+};
+
+// What the enquiry form pre-selects for each style.
+const TRIP_LABEL: Record<string, string> = {
+  family: 'Family tour',
+  honeymoon: 'Honeymoon trip',
+  solo: 'Solo trip',
+  corporate: 'Corporate trip or offsite',
+};
+
+const thumb = (url: string) => url.replace(/w=\d+/, 'w=240');
+const shortDuration = (d: string) => d.replace(/\s*\(.*\)/, '');
+
 export const TravelStyleDetailPage: React.FC = () => {
-  const { onOpenBooking, onSelectPackage, onBookTaxi } = useApp();
   const { styleId } = useParams<{ styleId: string }>();
 
-  const currentStyle = TRAVEL_STYLES_DATA.find(
+  const currentStyle = LIVE_STYLES.find(
     (s) => s.id.toLowerCase() === styleId?.toLowerCase()
   );
 
-  const [expandedFaq, setExpandedFaq] = useState<number | null>(0);
-
-  // If style not found
   if (!currentStyle) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center p-8 text-center bg-[#FAF7F5]">
-        <div className="text-4xl mb-4">🧭</div>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#4A0E35]">
-          Travel Style Not Found
-        </h1>
-        <p className="mt-2 text-sm text-[#735467] max-w-md">
-          We couldn't find the travel companion persona you were looking for. Please choose from our curated categories below.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          {TRAVEL_STYLES_DATA.map((s) => (
-            <Link
-              key={s.id}
-              href={`/travel-style/${s.id}`}
-              className="px-4 py-2 rounded-xl bg-white border border-[#EADBDF] text-xs font-bold text-[#4A0E35] hover:bg-[#FFF5EE] transition-colors"
-            >
-              {s.icon} {s.navLabel}
-            </Link>
-          ))}
+      <div className="flex min-h-[70vh] flex-col justify-center bg-[#FAF7F5] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-7xl">
+          <h1 className="font-serif text-4xl font-semibold text-[#4A0E35]">Travel style not found</h1>
+          <p className="mt-3 max-w-xl text-lg leading-relaxed text-[#5C4452]">Choose one of these instead:</p>
+          <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-semibold">
+            {LIVE_STYLES.map((s) => (
+              <li key={s.id}>
+                <Link href={`/travel-style/${s.id}`} className="whitespace-nowrap text-[#A53A0C] hover:underline">
+                  {H1_OVERRIDES[s.id] ?? s.navLabel}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link href={GROUP_TOURS_HREF} className="whitespace-nowrap text-[#A53A0C] hover:underline">
+                Group tour packages from Delhi
+              </Link>
+            </li>
+          </ul>
         </div>
-        <Link
-          href="/"
-          className="mt-8 text-xs font-bold text-[#F05A28] hover:underline"
-        >
-          ← Return to Home
-        </Link>
       </div>
     );
   }
 
-  // Filter matching tours
-  const matchingTours = TOUR_PACKAGES.filter((t) =>
-    currentStyle.matchingTourIds.includes(t.id)
-  );
+  const matchingTours = TOUR_PACKAGES.filter((t) => currentStyle.matchingTourIds.includes(t.id));
+  const matchingVehicles = TAXI_FLEET.filter((v) => currentStyle.recommendedVehicleIds.includes(v.id));
+  const otherStyles = LIVE_STYLES.filter((s) => s.id !== currentStyle.id);
 
-  // Filter matching vehicles
-  const matchingVehicles = TAXI_FLEET.filter((v) =>
-    currentStyle.recommendedVehicleIds.includes(v.id)
-  );
+  const heading = H1_OVERRIDES[currentStyle.id] ?? currentStyle.title;
+  const trip = TRIP_LABEL[currentStyle.id] ?? currentStyle.navLabel;
 
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+      { '@type': 'ListItem', position: 2, name: 'Tour packages', item: `${SITE_URL}/tours` },
+      { '@type': 'ListItem', position: 3, name: currentStyle.navLabel, item: `${SITE_URL}/travel-style/${currentStyle.id}` },
+    ],
+  };
+  const faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: currentStyle.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  };
 
   return (
-    <div className="bg-[#FAF7F5] min-h-screen pb-24">
+    <div className="bg-[#FAF7F5]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
 
-      {/* 1. Breadcrumbs Bar */}
-      <div className="bg-[#FAF4F8] border-b border-[#EADBDF]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2 text-[#735467]">
-            <Link href="/" className="hover:text-[#4A0E35] transition-colors">
-              Home
-            </Link>
-            <span>/</span>
-            <Link href="/tours" className="hover:text-[#4A0E35] transition-colors">
-              Travel Styles
-            </Link>
-            <span>/</span>
-            <span className="font-bold text-[#4A0E35]">{currentStyle.navLabel}</span>
+      {/* Hero: keyword h1 and the enquiry form share the first screen */}
+      <section className="relative isolate overflow-hidden bg-[#24061A]">
+        <img
+          src={currentStyle.heroImage}
+          alt={currentStyle.title}
+          fetchPriority="high"
+          className="rh-photo absolute inset-0 -z-10 h-full w-full object-cover"
+          onError={(e) => {
+            (e.target as HTMLImageElement).src = FALLBACK_IMAGE;
+          }}
+        />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(36,6,26,0.94)_0%,rgba(74,14,53,0.84)_45%,rgba(74,14,53,0.3)_100%)]" />
+
+        <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+          <nav aria-label="Breadcrumb">
+            <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/75">
+              <li><Link href="/" className="hover:text-white hover:underline">Home</Link></li>
+              <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
+              <li><Link href="/tours" className="hover:text-white hover:underline">Tour packages</Link></li>
+              <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
+              <li aria-current="page" className="font-semibold text-white">{currentStyle.navLabel}</li>
+            </ol>
+          </nav>
+        </div>
+
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-14 pt-8 sm:px-6 md:pt-12 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8 lg:pb-20 lg:pt-14">
+          <div className="min-w-0 text-white">
+            <h1 className="font-serif text-4xl font-semibold leading-[1.05] md:text-5xl lg:text-6xl">
+              <span className="rh-line block" style={{ '--i': 0 } as React.CSSProperties}>{heading}</span>
+            </h1>
+            <p className="rh-line mt-4 font-serif text-xl italic text-[#FFA000]" style={{ '--i': 1 } as React.CSSProperties}>
+              {currentStyle.title}
+            </p>
+            <p className="rh-line mt-5 max-w-xl text-lg leading-relaxed text-white/85" style={{ '--i': 2 } as React.CSSProperties}>
+              {currentStyle.tagline}. Every tour is private and starts in Delhi, with your own car and driver.
+            </p>
+            <dl className="rh-line mt-7 grid max-w-xl gap-x-8 gap-y-3 text-[15px] sm:grid-cols-2" style={{ '--i': 3 } as React.CSSProperties}>
+              <div>
+                <dt className="text-white/65">Pacing</dt>
+                <dd className="font-semibold">{currentStyle.travelPacing.split('(')[0].trim()}</dd>
+              </div>
+              <div>
+                <dt className="text-white/65">Ideal trip length</dt>
+                <dd className="font-semibold">{currentStyle.stats.avgTripDays}</dd>
+              </div>
+              <div className="sm:col-span-2">
+                <dt className="text-white/65">Best season</dt>
+                <dd className="font-semibold text-[#FFA000]">{currentStyle.bestMonths}</dd>
+              </div>
+            </dl>
           </div>
 
-          <Link
-            href="/tours"
-            className="hidden sm:inline-flex items-center gap-1 font-bold text-[#F05A28] hover:underline text-xs"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>All Personas</span>
-          </Link>
-        </div>
-      </div>
-
-      {/* 2. Hero Visual Header */}
-      <div className="relative bg-[#24061A] text-white overflow-hidden">
-        <div className="absolute inset-0">
-          <img
-            src={currentStyle.heroImage}
-            alt={currentStyle.title}
-            className="w-full h-full object-cover opacity-35 filter blur-[0.5px] scale-105"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = FALLBACK_IMAGE;
-            }}
+          <LeadForm
+            source={`Travel style page hero form: ${currentStyle.id}`}
+            trip={trip}
+            title={`Plan your ${trip.toLowerCase()}`}
+            className="rh-card"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#24061A] via-[#24061A]/80 to-transparent" />
+        </div>
+      </section>
+
+      {/* Why this style suits these tours */}
+      <section aria-labelledby="why-h" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-16">
+          <div className="min-w-0">
+            <h2 id="why-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+              Crafted exclusively for {currentStyle.navLabel}
+            </h2>
+            <p className="mt-5 max-w-[68ch] text-lg leading-relaxed text-[#5C4452]">{currentStyle.overview}</p>
+            <p className="mt-6 text-[15px] text-[#5C4452]">
+              <span className="font-semibold text-[#24131E]">Top destinations for {currentStyle.navLabel}:</span>{' '}
+              {currentStyle.idealDestinations.join(', ')}.
+            </p>
+          </div>
+          <div className="min-w-0">
+            <h3 className="font-serif text-2xl font-semibold text-[#4A0E35]">Why travellers choose us for this style</h3>
+            <ul className="mt-5 space-y-3">
+              {currentStyle.whyChooseUs.map((point) => (
+                <li key={point} className="flex items-start gap-3 text-[15px] leading-relaxed text-[#5C4452]">
+                  <span aria-hidden="true" className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#F05A28]" />
+                  <span className="max-w-[68ch]">{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-          <div className="max-w-3xl">
-            {/* Top Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[#FFA000] text-xs font-bold uppercase tracking-wider mb-4">
-              <span className="text-base">{currentStyle.icon}</span>
-              <span>{currentStyle.badge}</span>
+        <h2 className="mt-16 font-serif text-2xl font-semibold leading-tight text-[#4A0E35] md:text-3xl">
+          Tailored inclusions for {currentStyle.navLabel}
+        </h2>
+        <dl className="mt-6 grid gap-x-12 border-t border-[#EADBDF] md:grid-cols-2">
+          {currentStyle.tailoredPerks.map((perk) => (
+            <div key={perk.title} className="border-b border-[#EADBDF] py-5">
+              <dt className="font-serif text-xl font-semibold text-[#4A0E35]">{perk.title}</dt>
+              <dd className="mt-1.5 max-w-[68ch] text-[15px] leading-relaxed text-[#5C4452]">{perk.description}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* Matching tours, as rows with thumbnails */}
+      {matchingTours.length > 0 && (
+        <section aria-labelledby="tours-h" className="border-y border-[#EADBDF] bg-white">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <h2 id="tours-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+                  Handpicked packages for {currentStyle.navLabel}
+                </h2>
+                <p className="mt-4 text-lg leading-relaxed text-[#5C4452]">
+                  Open a tour for the day-by-day plan. Each one can be slowed down, shortened or combined with another.
+                </p>
+              </div>
+              <Link href="/tours" className="whitespace-nowrap text-[15px] font-semibold text-[#A53A0C] hover:underline">
+                All tour packages
+              </Link>
             </div>
 
-            <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight">
-              {currentStyle.title}
-            </h1>
+            <ul className="mt-10 divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
+              {matchingTours.map((pkg) => (
+                <li key={pkg.id}>
+                  <Link
+                    href={`/tour/${pkg.id}`}
+                    className="group -mx-3 flex items-center gap-4 rounded-xl px-3 py-4 transition-colors hover:bg-[#FAF7F5] sm:gap-6"
+                  >
+                    <img
+                      src={thumb(pkg.heroImage)}
+                      alt=""
+                      loading="lazy"
+                      className="h-16 w-20 shrink-0 rounded-lg object-cover sm:h-20 sm:w-28"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = thumb(FALLBACK_IMAGE);
+                      }}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-serif text-lg font-semibold leading-snug text-[#4A0E35] group-hover:text-[#A53A0C] sm:text-xl">
+                        {pkg.title}
+                      </span>
+                      <span className="mt-1 block text-sm text-[#735467] sm:hidden">{shortDuration(pkg.duration)}</span>
+                      <span className="mt-1 hidden max-w-[68ch] text-[15px] leading-relaxed text-[#5C4452] sm:line-clamp-1">
+                        {pkg.tagline}
+                      </span>
+                      <span className="mt-1 block truncate text-sm text-[#735467]">
+                        {pkg.destinations.join(', ')} · Best: {pkg.bestTimeToVisit}
+                      </span>
+                    </span>
+                    <span className="hidden shrink-0 text-[15px] text-[#5C4452] sm:block">{shortDuration(pkg.duration)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
-            <p className="mt-4 text-base sm:text-lg text-white/90 leading-relaxed font-light">
-              {currentStyle.tagline}
-            </p>
-
-            {/* Quick Stats Grid */}
-            <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
-              <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/15">
-                <span className="block text-[11px] text-white/70 uppercase font-semibold">Itinerary Type</span>
-                <span className="font-bold text-sm sm:text-base text-[#FFA000]">
-                  100% Private
-                </span>
-              </div>
-              <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/15">
-                <span className="block text-[11px] text-white/70 uppercase font-semibold">Satisfaction</span>
-                <span className="font-bold text-sm sm:text-base text-emerald-400">
-                  {currentStyle.stats.satisfactionRate}
-                </span>
-              </div>
-              <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/15">
-                <span className="block text-[11px] text-white/70 uppercase font-semibold">Curated Circuits</span>
-                <span className="font-bold text-sm sm:text-base text-white">
-                  {currentStyle.stats.toursCount} Packages
-                </span>
-              </div>
-              <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/15">
-                <span className="block text-[11px] text-white/70 uppercase font-semibold">Ideal Trip Length</span>
-                <span className="font-bold text-sm sm:text-base text-white">
-                  {currentStyle.stats.avgTripDays}
-                </span>
-              </div>
+      {/* Recommended cars */}
+      {matchingVehicles.length > 0 && (
+        <section aria-labelledby="fleet-h" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+            <div className="min-w-0">
+              <h2 id="fleet-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-4xl">
+                Recommended chauffeur fleet
+              </h2>
+              <p className="mt-4 max-w-[68ch] text-lg leading-relaxed text-[#5C4452]">{currentStyle.vehicleRecommendation}</p>
+              <Link href="/taxi" className="mt-5 inline-block text-[15px] font-semibold text-[#A53A0C] hover:underline">
+                See all cars and taxi routes
+              </Link>
             </div>
+            <ul className="divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
+              {matchingVehicles.map((v) => (
+                <li key={v.id} className="flex items-center gap-4 py-4">
+                  <img src={v.image} alt={v.name} loading="lazy" className="h-16 w-24 shrink-0 rounded-lg object-cover" />
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[#24131E]">{v.name}</p>
+                    <p className="text-sm text-[#735467]">{v.capacity}</p>
+                    <p className="mt-0.5 line-clamp-2 text-[15px] text-[#5C4452]">{v.tagline}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
-            {/* CTAs */}
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => onOpenBooking(currentStyle.title)}
-                className="py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#F05A28] to-[#FFA000] text-white text-xs sm:text-sm font-extrabold shadow-lg hover:brightness-110 transition-all cursor-pointer flex items-center gap-2"
-              >
-                <span>Plan My {currentStyle.navLabel} Trip</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-
+      {/* FAQ: answer-first, mirrored in the FAQPage JSON-LD */}
+      <section aria-labelledby="faq-h" className="border-t border-[#EADBDF] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16 lg:px-8">
+          <div>
+            <h2 id="faq-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+              Frequently asked questions
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-[#5C4452]">
+              Common questions from travellers booking our {currentStyle.navLabel} packages. Anything else? Ask on{' '}
               <a
-                href={`https://wa.me/918527221039?text=Namaste%20Rangrez%20Holidays%2C%20I%20am%20interested%20in%20planning%20a%20${encodeURIComponent(
-                  currentStyle.navLabel
-                )}%20tour.`}
+                href={whatsappLink(`Namaste Rangrez Holidays, I have a question about a ${trip.toLowerCase()}.`)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="py-3.5 px-5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold backdrop-blur-md transition-all flex items-center gap-2 border border-white/25"
+                className="font-semibold text-[#0F7A4D] hover:underline"
               >
-                <MessageSquare className="w-4 h-4 text-emerald-400" />
-                <span>WhatsApp Specialist</span>
+                WhatsApp
               </a>
-            </div>
+              .
+            </p>
+          </div>
+          <div className="divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
+            {currentStyle.faqs.map((f, i) => (
+              <details key={f.question} className="rh-faq group" open={i === 0}>
+                <summary className="flex cursor-pointer items-start justify-between gap-6 py-5 font-serif text-xl font-semibold text-[#4A0E35]">
+                  {f.question}
+                  <Plus className="rh-plus mt-1 h-5 w-5 shrink-0 text-[#A53A0C]" aria-hidden="true" />
+                </summary>
+                <p className="max-w-[68ch] pb-6 leading-relaxed text-[#4E3143]">{f.answer}</p>
+              </details>
+            ))}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* 3. Style Persona Switcher Bar */}
-      <div className="sticky top-20 z-30 bg-white border-b border-[#EADBDF] shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 overflow-x-auto scrollbar-none flex items-center gap-2">
-          <span className="text-[11px] font-bold text-[#735467] uppercase tracking-wider shrink-0 mr-1">
-            Other Styles:
-          </span>
-          {TRAVEL_STYLES_DATA.map((s) => {
-            const isSelected = s.id === currentStyle.id;
-            return (
+      {/* Closing request: the same form, on the plum band */}
+      <section aria-labelledby="plan-h" className="bg-[#4A0E35]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8">
+          <div className="text-white">
+            <h2 id="plan-h" className="font-serif text-4xl font-semibold leading-tight md:text-5xl">
+              Plan a {currentStyle.navLabel} tour
+            </h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/80">
+              Send your dates and who is travelling. We send a day-by-day plan with hotels, the car and guides to your
+              WhatsApp. No payment is needed to get a plan, and nothing is booked until you say yes.
+            </p>
+            <p className="mt-6 text-[15px] text-white/80">
+              Other ways to travel:{' '}
+              {otherStyles.map((s) => (
+                <span key={s.id}>
+                  <Link
+                    href={`/travel-style/${s.id}`}
+                    className="font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-[#FFA000]"
+                  >
+                    {H1_OVERRIDES[s.id] ?? s.navLabel}
+                  </Link>
+                  {', '}
+                </span>
+              ))}
+              and for groups,{' '}
               <Link
-                key={s.id}
-                href={`/travel-style/${s.id}`}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 ${
-                  isSelected
-                    ? 'bg-[#4A0E35] text-white shadow-xs'
-                    : 'bg-[#FAF7F5] text-[#5C3F51] hover:bg-[#FFF5EE] border border-[#EADBDF]'
-                }`}
+                href={GROUP_TOURS_HREF}
+                className="font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-[#FFA000]"
               >
-                <span>{s.icon}</span>
-                <span>{s.navLabel}</span>
+                group tour packages from Delhi
               </Link>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-          {/* Main 2-Column Content */}
-          <div className="lg:col-span-2 space-y-12">
-            {/* Overview & Why Rangrez */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EADBDF] shadow-sm">
-              <h2 className="font-serif text-2xl font-bold text-[#4A0E35] mb-3">
-                Crafted Exclusively for {currentStyle.navLabel}
-              </h2>
-              <p className="text-sm text-[#5C3F51] leading-relaxed mb-6">
-                {currentStyle.overview}
-              </p>
-
-              <div className="border-t border-[#F0E6EC] pt-6">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#735467] mb-4">
-                  Why Discerning Travelers Choose Us for This Style:
-                </h3>
-                <div className="space-y-3">
-                  {currentStyle.whyChooseUs.map((point, idx) => (
-                    <div key={idx} className="flex items-start gap-3">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                      <span className="text-xs sm:text-sm text-[#422638] font-medium leading-relaxed">
-                        {point}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Tailored Inclusions & Perks Grid */}
-            <div>
-              <div className="mb-6">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF5EE] text-[#F05A28] text-xs font-bold uppercase tracking-wider border border-[#F05A28]/20 mb-2">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Signature Amenities</span>
-                </div>
-                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#4A0E35]">
-                  Tailored Inclusions for {currentStyle.navLabel}
-                </h2>
-                <p className="text-xs sm:text-sm text-[#735467] mt-1">
-                  Thoughtful details specifically prepared in your vehicles, hotels, and daily excursions.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {currentStyle.tailoredPerks.map((perk, pIdx) => (
-                  <div
-                    key={pIdx}
-                    className="bg-white rounded-2xl p-5 border border-[#EADBDF] shadow-xs hover:border-[#F05A28]/40 transition-colors"
-                  >
-                    <div className="w-9 h-9 rounded-xl bg-[#FFF5EE] border border-[#F05A28]/20 flex items-center justify-center text-[#F05A28] font-bold text-sm mb-3">
-                      {pIdx + 1}
-                    </div>
-                    <h3 className="font-bold text-sm text-[#4A0E35] mb-1.5">
-                      {perk.title}
-                    </h3>
-                    <p className="text-xs text-[#634857] leading-relaxed">
-                      {perk.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Curated Tour Packages matching this persona */}
-            <div>
-              <div className="flex items-end justify-between gap-4 mb-6">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF5EE] text-[#F05A28] text-xs font-bold uppercase tracking-wider border border-[#F05A28]/20 mb-2">
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>Curated Circuits</span>
-                  </div>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#4A0E35]">
-                    Handpicked Packages for {currentStyle.navLabel}
-                  </h2>
-                </div>
-
-                <Link
-                  href="/tours"
-                  className="text-xs font-bold text-[#F05A28] hover:underline flex items-center gap-1 shrink-0"
-                >
-                  <span>View All Packages</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-
-              <div className="space-y-4">
-                {matchingTours.map((pkg) => (
-                  <div
-                    key={pkg.id}
-                    className="bg-white rounded-3xl overflow-hidden border border-[#EADBDF] shadow-xs hover:shadow-md transition-all flex flex-col md:flex-row group"
-                  >
-                    <div className="md:w-56 h-48 md:h-auto shrink-0 relative overflow-hidden bg-[#24061A]">
-                      <img
-                        src={pkg.heroImage}
-                        alt={pkg.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = FALLBACK_IMAGE;
-                        }}
-                      />
-                      <span className="absolute top-3 left-3 bg-[#4A0E35] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">
-                        {pkg.duration}
-                      </span>
-                    </div>
-
-                    <div className="p-5 flex-1 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[11px] font-bold text-[#F05A28] uppercase">
-                            {pkg.tourType}
-                          </span>
-                          <span className="text-[#A2889A]">•</span>
-                          <span className="text-[11px] text-[#735467]">
-                            Best: {pkg.bestTimeToVisit}
-                          </span>
-                        </div>
-
-                        <h3 className="font-serif text-lg font-bold text-[#4A0E35] group-hover:text-[#F05A28] transition-colors">
-                          <Link href={`/tour/${pkg.id}`}>{pkg.title}</Link>
-                        </h3>
-
-                        <p className="text-xs text-[#634857] mt-1 line-clamp-2 leading-relaxed">
-                          {pkg.tagline}
-                        </p>
-
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          {pkg.destinations.map((d, dIdx) => (
-                            <span
-                              key={dIdx}
-                              className="px-2 py-0.5 rounded-md bg-[#FAF4F8] text-[#5C3F51] text-[10px] font-medium border border-[#EADBDF]"
-                            >
-                              {d}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="mt-4 pt-3 border-t border-[#F0E6EC] flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs text-[#4A0E35] font-bold">
-                          <Sparkles className="w-3.5 h-3.5 text-[#F05A28]" />
-                          <span>Bespoke Private Tour</span>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <Link
-                            href={`/tour/${pkg.id}`}
-                            className="px-3 py-1.5 rounded-xl border border-[#4A0E35]/20 text-xs font-bold text-[#4A0E35] hover:bg-[#FAF4F8] transition-colors"
-                          >
-                            Full Itinerary
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => onOpenBooking(pkg.id)}
-                            className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#4A0E35] to-[#F05A28] text-white text-xs font-bold hover:brightness-110 transition-all cursor-pointer"
-                          >
-                            Book Now
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Recommended Vehicle Fleet for this style */}
-            <div>
-              <div className="mb-4">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF5EE] text-[#F05A28] text-xs font-bold uppercase tracking-wider border border-[#F05A28]/20 mb-2">
-                  <Car className="w-3.5 h-3.5" />
-                  <span>Fleet Calibration</span>
-                </div>
-                <h2 className="font-serif text-2xl font-bold text-[#4A0E35]">
-                  Recommended Chauffeur Fleet
-                </h2>
-                <p className="text-xs text-[#735467] mt-1">
-                  {currentStyle.vehicleRecommendation}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {matchingVehicles.map((vehicle) => (
-                  <div
-                    key={vehicle.id}
-                    className="bg-white rounded-2xl overflow-hidden border border-[#EADBDF] p-4 flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="h-36 rounded-xl overflow-hidden mb-3 relative">
-                        <img
-                          src={vehicle.image}
-                          alt={vehicle.name}
-                          className="w-full h-full object-cover"
-                        />
-                        <span className="absolute top-2 left-2 bg-[#4A0E35] text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
-                          {vehicle.category}
-                        </span>
-                      </div>
-                      <h4 className="font-bold text-sm text-[#4A0E35]">{vehicle.name}</h4>
-                      <p className="text-xs text-[#735467] mt-0.5">{vehicle.capacity}</p>
-                      <p className="text-xs text-[#523348] mt-2 line-clamp-2">{vehicle.tagline}</p>
-                    </div>
-
-                    <div className="mt-4 pt-3 border-t border-[#F0E6EC] flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
-                        GPS & AC Verified
-                      </span>
-                      {onBookTaxi && (
-                        <button
-                          type="button"
-                          onClick={() => onBookTaxi(vehicle)}
-                          className="text-xs font-bold text-[#F05A28] hover:underline"
-                        >
-                          Book Vehicle →
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Frequently Asked Questions */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EADBDF]">
-              <h2 className="font-serif text-2xl font-bold text-[#4A0E35] mb-2">
-                Frequently Asked Questions
-              </h2>
-              <p className="text-xs text-[#735467] mb-6">
-                Common questions from travelers booking our {currentStyle.navLabel} packages.
-              </p>
-
-              <div className="space-y-3">
-                {currentStyle.faqs.map((faq, fIdx) => {
-                  const isOpen = expandedFaq === fIdx;
-                  return (
-                    <div
-                      key={fIdx}
-                      className="border border-[#EADBDF] rounded-2xl overflow-hidden transition-colors"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setExpandedFaq(isOpen ? null : fIdx)}
-                        className="w-full p-4 text-left flex items-center justify-between gap-4 bg-[#FAF7F5] hover:bg-[#FFF5EE] transition-colors cursor-pointer"
-                      >
-                        <span className="font-bold text-xs sm:text-sm text-[#4A0E35]">
-                          {faq.question}
-                        </span>
-                        {isOpen ? (
-                          <ChevronUp className="w-4 h-4 text-[#F05A28] shrink-0" />
-                        ) : (
-                          <ChevronDown className="w-4 h-4 text-[#735467] shrink-0" />
-                        )}
-                      </button>
-
-                      {isOpen && (
-                        <div className="p-4 bg-white text-xs sm:text-sm text-[#5C3F51] leading-relaxed border-t border-[#EADBDF]">
-                          {faq.answer}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+              .
+            </p>
           </div>
-
-          {/* Right Sidebar: Traveler Review, Fast Quote & Destinations */}
-          <div className="space-y-6">
-            {/* Quick Trip Planner Sticky Card */}
-            <div className="bg-white rounded-3xl p-6 border border-[#EADBDF] shadow-md sticky top-36">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF5EE] text-[#F05A28] text-[11px] font-bold uppercase tracking-wider mb-3">
-                <Sparkles className="w-3 h-3" />
-                <span>Bespoke Consultation</span>
-              </div>
-
-              <h3 className="font-serif text-xl font-bold text-[#4A0E35]">
-                Plan a {currentStyle.navLabel} Tour
-              </h3>
-              <p className="text-xs text-[#735467] mt-1 leading-relaxed">
-                Connect with our dedicated destination specialist for custom route planning, vehicle selection, and instant pricing.
-              </p>
-
-              <div className="my-5 p-3.5 rounded-2xl bg-[#FAF7F5] border border-[#EADBDF] space-y-2 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-[#735467]">Pacing:</span>
-                  <span className="font-bold text-[#4A0E35] text-right max-w-[65%]">
-                    {currentStyle.travelPacing.split('(')[0]}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#735467]">Best Season:</span>
-                  <span className="font-bold text-[#4A0E35] text-right max-w-[65%]">
-                    {currentStyle.bestMonths}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#735467]">Pricing & Quote:</span>
-                  <span className="font-bold text-[#F05A28]">Custom on Request</span>
-                </div>
-              </div>
-
-              <div className="space-y-2.5">
-                <button
-                  type="button"
-                  onClick={() => onOpenBooking(currentStyle.title)}
-                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#4A0E35] to-[#F05A28] text-white text-xs font-bold shadow-md hover:brightness-110 transition-all cursor-pointer flex items-center justify-center gap-2"
-                >
-                  <span>Request Custom Itinerary</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                <a
-                  href={`https://wa.me/918527221039?text=Namaste%20Rangrez%20Holidays%2C%20I%20want%20to%20inquire%20about%20a%20${encodeURIComponent(
-                    currentStyle.navLabel
-                  )}%20custom%20tour.`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-2.5 px-4 rounded-xl border border-emerald-500/40 text-emerald-700 bg-emerald-50/50 hover:bg-emerald-50 text-xs font-bold transition-all flex items-center justify-center gap-2"
-                >
-                  <MessageSquare className="w-4 h-4 text-emerald-600" />
-                  <span>Chat on WhatsApp</span>
-                </a>
-              </div>
-
-              {/* Verified Trust Badges */}
-              <div className="mt-6 pt-4 border-t border-[#F0E6EC] space-y-2 text-[11px] text-[#735467]">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Zero Toll or Interstate Permit Disputes</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Star className="w-3.5 h-3.5 fill-[#FFA000] text-[#FFA000] shrink-0" />
-                  <span>2,400+ Five-Star Verified Guest Departures</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Verified Traveler Testimonial */}
-            <div className="bg-[#FFF5EE] rounded-3xl p-6 border border-[#F05A28]/20">
-              <div className="flex items-center gap-1 text-[#FFA000] mb-3">
-                {[...Array(currentStyle.testimonial.rating)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-[#FFA000]" />
-                ))}
-              </div>
-
-              <p className="text-xs text-[#4A0E35] leading-relaxed italic mb-4">
-                "{currentStyle.testimonial.quote}"
-              </p>
-
-              <div className="flex items-center gap-3 pt-3 border-t border-[#F05A28]/15">
-                <img
-                  src={currentStyle.testimonial.avatar}
-                  alt={currentStyle.testimonial.name}
-                  className="w-10 h-10 rounded-full object-cover"
-                />
-                <div>
-                  <div className="text-xs font-bold text-[#4A0E35]">
-                    {currentStyle.testimonial.name}
-                  </div>
-                  <div className="text-[11px] text-[#735467]">
-                    {currentStyle.testimonial.city} • {currentStyle.testimonial.tourTaken}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Ideal Destinations Tag Cloud */}
-            <div className="bg-white rounded-3xl p-6 border border-[#EADBDF]">
-              <h4 className="font-serif text-sm font-bold text-[#4A0E35] mb-3">
-                Top Destinations for {currentStyle.navLabel}
-              </h4>
-              <div className="flex flex-wrap gap-1.5">
-                {currentStyle.idealDestinations.map((dest, i) => (
-                  <span
-                    key={i}
-                    className="px-2.5 py-1 rounded-full bg-[#FAF7F5] text-xs font-semibold text-[#4A0E35] border border-[#EADBDF]"
-                  >
-                    📍 {dest}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
+          <LeadForm source={`Travel style page closing form: ${currentStyle.id}`} trip={trip} title="Send your trip request" />
         </div>
-      </div>
+      </section>
     </div>
   );
 };

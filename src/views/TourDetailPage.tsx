@@ -1,77 +1,66 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import {
-  MapPin,
-  Clock,
-  Users,
-  CheckCircle2,
-  XCircle,
-  Calendar,
-  MessageSquare,
-  Car,
-  ShieldCheck,
-  ChevronRight,
-  Sparkles,
-  ArrowRight,
-  Sun,
-  Award,
-  Share2,
-  Check,
-  Play,
-  Volume2,
-  VolumeX,
-  X,
-  Camera,
-  Image as ImageIcon,
-} from 'lucide-react';
+import { Check, Expand, MessageCircle, Play, Plus, Share2, Volume2, VolumeX, X } from 'lucide-react';
 import { TOUR_PACKAGES } from '../data/toursData';
-import { TAXI_FLEET } from '../data/taxiData';
 import { LeadForm } from '../components/LeadForm';
 import { useApp } from '../lib/app-context';
 import { SITE_URL } from '../data/seoData';
+import { PHONE_DISPLAY, PHONE_TEL, whatsappLink } from '../lib/site';
+
+const thumb = (url: string, w = 240) => url.replace(/w=\d+/, `w=${w}`);
+const shortDuration = (d: string) => d.replace(/\s*\(.*\)/, '');
 
 export const TourDetailPage: React.FC = () => {
   const { onOpenBooking } = useApp();
   const { tourId } = useParams<{ tourId: string }>();
-  const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
-  const [activeDay, setActiveDay] = useState<number>(1);
-  const [copiedLink, setCopiedLink] = useState<boolean>(false);
-  const [showVideoModal, setShowVideoModal] = useState<boolean>(false);
-  const [isVideoMuted, setIsVideoMuted] = useState<boolean>(true);
-  const [selectedEnlargedImage, setSelectedEnlargedImage] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [showVideoModal, setShowVideoModal] = useState(false);
+  const [isVideoMuted, setIsVideoMuted] = useState(true);
+  const [enlarged, setEnlarged] = useState<{ src: string; alt: string } | null>(null);
+
+  // Escape closes whichever overlay is open.
+  useEffect(() => {
+    if (!showVideoModal && !enlarged) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowVideoModal(false);
+        setEnlarged(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showVideoModal, enlarged]);
 
   const tour = TOUR_PACKAGES.find((t) => t.id === tourId);
 
   if (!tour) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4 bg-[#FAF7F5]">
-        <MapPin className="w-16 h-16 text-[#F05A28] mb-4" />
-        <h1 className="font-serif text-3xl font-bold text-[#4A0E35]">Tour Package Not Found</h1>
-        <p className="mt-2 text-sm text-[#735467] max-w-md">
-          The tour itinerary you are searching for is not available or may have been updated.
-        </p>
-        <Link
-          href="/tours"
-          className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#4A0E35] text-white font-bold text-xs shadow-md hover:bg-[#380927]"
-        >
-          <span>Browse All Tour Packages</span>
-          <ArrowRight className="w-4 h-4" />
-        </Link>
+      <div className="flex min-h-[70vh] flex-col items-start justify-center bg-[#FAF7F5] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-7xl">
+          <h1 className="font-serif text-4xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">Tour package not found</h1>
+          <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#5C4452]">
+            The tour you are looking for is not available or may have been updated.
+          </p>
+          <Link href="/tours" className="mt-6 inline-block font-semibold text-[#A53A0C] hover:underline">
+            Browse all tour packages
+          </Link>
+        </div>
       </div>
     );
   }
 
   const galleryImages = [tour.heroImage, ...(tour.gallery || [])];
 
-  // Related tours in same or adjacent category
+  // Related tours: same category first, then the Golden Triangle as the common fallback.
   const relatedTours = TOUR_PACKAGES.filter(
     (t) => t.id !== tour.id && (t.category === tour.category || t.category === 'golden-triangle')
-  ).slice(0, 2);
+  )
+    .sort((a, b) => Number(b.category === tour.category) - Number(a.category === tour.category))
+    .slice(0, 3);
 
-  // Filter relevant customer reviews
   const tourUrl = `${SITE_URL}/tour/${tour.id}`;
   const hasOwnVideo = Boolean(tour.videoUrl);
   const tourLd = {
@@ -128,500 +117,323 @@ export const TourDetailPage: React.FC = () => {
     }
   };
 
+  const facts = [
+    { label: 'Length', value: shortDuration(tour.duration) },
+    { label: 'Tour type', value: tour.tourType },
+    { label: 'Group', value: tour.groupSize },
+    { label: 'Best time', value: tour.bestTimeToVisit },
+  ];
+
+  const h2 = 'font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-4xl';
 
   return (
-    <div className="bg-[#FAF7F5] min-h-screen">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(tourLd) }}
-      />
+    <div className="bg-[#FAF7F5]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(tourLd) }} />
 
-      {/* Breadcrumbs */}
-      <div className="bg-white border-b border-[#EADBDF] py-3 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex items-center justify-between text-xs text-[#735467]">
-          <div className="flex items-center gap-2 font-medium overflow-x-auto no-scrollbar">
-            <Link href="/" className="hover:text-[#4A0E35] shrink-0">
-              Home
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-[#C4B0BC] shrink-0" />
-            <Link href="/tours" className="hover:text-[#4A0E35] shrink-0">
-              Tour Packages
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-[#C4B0BC] shrink-0" />
-            <span className="text-[#F05A28] font-bold truncate">{tour.title}</span>
+      {/* Hero: title, route and key facts over the tour's own photo */}
+      <section className="relative isolate overflow-hidden bg-[#24061A] text-white">
+        <img
+          src={tour.heroImage}
+          alt={tour.title}
+          fetchPriority="high"
+          className="rh-photo absolute inset-0 -z-10 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(36,6,26,0.95)_0%,rgba(74,14,53,0.85)_50%,rgba(74,14,53,0.35)_100%)]" />
+
+        <div className="mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-6 md:pb-20 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <nav aria-label="Breadcrumb" className="min-w-0 text-sm text-white/75">
+              <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <li>
+                  <Link href="/" className="hover:text-white hover:underline">Home</Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li>
+                  <Link href="/tours" className="hover:text-white hover:underline">Tour Packages</Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li aria-current="page" className="min-w-0 truncate text-white">{tour.title}</li>
+              </ol>
+            </nav>
+            <button
+              type="button"
+              onClick={handleShare}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/80 transition-colors hover:text-white"
+            >
+              {copiedLink ? <Check className="h-4 w-4" aria-hidden="true" /> : <Share2 className="h-4 w-4" aria-hidden="true" />}
+              <span aria-live="polite">{copiedLink ? 'Link copied' : 'Share this tour'}</span>
+            </button>
           </div>
 
-          <button
-            onClick={handleShare}
-            className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[#735467] hover:text-[#4A0E35] cursor-pointer"
-          >
-            {copiedLink ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                <span className="text-emerald-600">Link Copied!</span>
-              </>
-            ) : (
-              <>
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Share Tour</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Hero Section */}
-      <section className="relative bg-[#26071B] text-white py-14 sm:py-20 overflow-hidden">
-        <div className="absolute inset-0 z-0 opacity-45">
-          <img
-            src={tour.heroImage}
-            alt={tour.title}
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#200516]/95 via-[#200516]/75 to-transparent" />
-        </div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            {/* Badges */}
-            <div className="flex flex-wrap items-center gap-2 mb-4">
-              <span className="px-3 py-1 rounded-full bg-[#FFA000] text-[#3B0827] text-xs font-bold tracking-wide uppercase shadow-sm">
-                {tour.duration}
-              </span>
-              <span className="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-xs font-semibold">
-                {tour.tourType}
-              </span>
-              <span className="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-xs font-semibold">
-                {tour.groupSize}
-              </span>
-            </div>
-
-            <h1 className="font-serif text-3xl sm:text-5xl lg:text-5xl font-extrabold text-white leading-tight">
+          <div className="mt-10 max-w-3xl md:mt-14">
+            <h1 className="rh-line font-serif text-4xl font-semibold leading-[1.05] md:text-5xl lg:text-6xl" style={{ '--i': 0 } as React.CSSProperties}>
               {tour.title}
             </h1>
-
-            <p className="mt-3 font-serif text-base sm:text-lg text-[#FFA000] italic">
+            <p className="rh-line mt-5 max-w-2xl text-lg leading-relaxed text-white/85" style={{ '--i': 1 } as React.CSSProperties}>
               {tour.tagline}
             </p>
+            <p className="rh-line mt-5 max-w-2xl text-[15px] leading-relaxed text-white/90" style={{ '--i': 2 } as React.CSSProperties}>
+              <span className="font-semibold text-[#FFA000]">Route: </span>
+              {tour.destinations.join(', ')}
+            </p>
+          </div>
 
-            {/* Destinations Route Strip */}
-            <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-white/90 bg-black/30 backdrop-blur-md p-3 rounded-2xl border border-white/10">
-              <MapPin className="w-4 h-4 text-[#F05A28] shrink-0" />
-              <span className="font-semibold">Route:</span>
-              <span>{tour.destinations.join(' ➔ ')}</span>
-            </div>
+          <dl
+            className="rh-line mt-10 grid max-w-4xl gap-x-8 gap-y-5 border-t border-white/20 pt-6 text-[15px] sm:grid-cols-2 lg:grid-cols-4"
+            style={{ '--i': 3 } as React.CSSProperties}
+          >
+            {facts.map((f) => (
+              <div key={f.label} className="min-w-0">
+                <dt className="text-sm text-white/65">{f.label}</dt>
+                <dd className="mt-1 font-semibold leading-snug">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
 
-            {/* Quick Actions */}
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => onOpenBooking(tour.title)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#F05A28] to-[#FFA000] hover:brightness-110 text-[#24061A] text-xs font-bold shadow-lg transition-all cursor-pointer"
-              >
-                <Calendar className="w-4 h-4" />
-                <span>Enquire Now – Free Custom Quote</span>
-              </button>
-
-              {/* Video Teaser Button */}
-              {hasOwnVideo && (
+          <div className="rh-line mt-8 flex flex-wrap items-center gap-3" style={{ '--i': 4 } as React.CSSProperties}>
+            <a
+              href="#enquire"
+              className="rounded-lg bg-[#F05A28] px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#D9481A]"
+            >
+              Get this plan for your dates
+            </a>
+            <a
+              href={whatsappLink(`Namaste Rangrez Holidays, I am interested in ${tour.title} (${tour.duration}). Please share details.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/35 px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-white/10"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp us
+            </a>
+            {hasOwnVideo && (
               <button
                 type="button"
                 onClick={() => setShowVideoModal(true)}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-xs font-bold transition-all border border-white/30 cursor-pointer"
+                className="inline-flex items-center gap-2 px-2 py-3 text-[15px] font-semibold text-white/90 underline decoration-white/40 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
               >
-                <Play className="w-4 h-4 fill-white text-white" />
-                <span>Watch Itinerary Video</span>
+                <Play className="h-4 w-4" aria-hidden="true" /> Watch the video
               </button>
-              )}
-
-              <a
-                href={`https://wa.me/918527221039?text=Namaste%20Rangrez%20Holidays%2C%20I%20am%20interested%20in%20${encodeURIComponent(tour.title)}%20(${encodeURIComponent(tour.duration)}).%20Please%20share%20details.`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition-colors cursor-pointer"
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span>WhatsApp Tour Concierge</span>
-              </a>
-            </div>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Main Content Layout */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          {/* Main Column */}
-          <div className="lg:col-span-8 space-y-12">
-            {/* Interactive Image Gallery */}
-            <div className="bg-white rounded-3xl p-5 border border-[#EADBDF] shadow-md">
-              <div className="aspect-[16/9] w-full rounded-2xl overflow-hidden bg-black/5 relative group">
-                <img
-                  src={galleryImages[activeImageIndex] || tour.heroImage}
-                  alt={tour.title}
-                  className="w-full h-full object-cover transition-all duration-500 cursor-pointer"
-                  onClick={() => setSelectedEnlargedImage(galleryImages[activeImageIndex] || tour.heroImage)}
-                />
-                <button
-                  type="button"
-                  onClick={() => setSelectedEnlargedImage(galleryImages[activeImageIndex] || tour.heroImage)}
-                  className="absolute bottom-4 right-4 bg-black/60 hover:bg-black/80 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity cursor-pointer"
-                >
-                  <Camera className="w-3.5 h-3.5" />
-                  <span>Enlarge Photo</span>
-                </button>
-              </div>
-
-              {/* Thumbnails */}
-              <div className="flex gap-3 mt-4 overflow-x-auto no-scrollbar pb-1">
-                {galleryImages.map((img, idx) => (
+      {/* Main column + sticky enquiry sidebar */}
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
+          <div className="min-w-0 space-y-16 md:space-y-20">
+            {/* Gallery: one large photo, the rest as tiles. Each opens full size. */}
+            <section aria-label={`${tour.title} photos`}>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:grid-rows-2 sm:gap-3">
+                {galleryImages.slice(0, 5).map((src, i) => (
                   <button
-                    key={idx}
-                    onClick={() => setActiveImageIndex(idx)}
-                    className={`shrink-0 w-20 h-16 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                      activeImageIndex === idx
-                        ? 'border-[#F05A28] ring-2 ring-[#F05A28]/20 scale-105'
-                        : 'border-transparent opacity-70 hover:opacity-100'
+                    key={src + i}
+                    type="button"
+                    onClick={() => setEnlarged({ src, alt: `${tour.title}, photo ${i + 1}` })}
+                    className={`group relative overflow-hidden rounded-xl bg-[#EADBDF] ${
+                      i === 0 ? 'col-span-2 aspect-[16/10] sm:row-span-2 sm:aspect-auto' : 'aspect-[4/3]'
                     }`}
                   >
-                    <img src={img} alt="Thumbnail" className="w-full h-full object-cover" />
+                    <img
+                      src={i === 0 ? src : thumb(src, 600)}
+                      alt={`${tour.title}, photo ${i + 1}`}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    />
+                    {i === 0 && (
+                      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-[#24061A]/75 px-3 py-1.5 text-sm font-semibold text-white">
+                        <Expand className="h-4 w-4" aria-hidden="true" /> View larger
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
-            </div>
+            </section>
 
-            {/* Tour Narrative Overview & Highlights */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EADBDF] shadow-md space-y-6">
-              <div>
-                <h2 className="font-serif text-2xl font-bold text-[#4A0E35] mb-3">
-                  Tour Overview & Experience
-                </h2>
-                <p className="text-xs sm:text-sm text-[#4E3143] leading-relaxed">
-                  {tour.overview}
-                </p>
-              </div>
+            {/* Overview and highlights */}
+            <section aria-labelledby="overview-h">
+              <h2 id="overview-h" className={h2}>Tour Overview &amp; Experience</h2>
+              <p className="mt-5 max-w-[68ch] text-lg leading-relaxed text-[#4E3143]">{tour.overview}</p>
 
-              {/* Highlights */}
-              <div className="pt-6 border-t border-[#F0E6EC]">
-                <h3 className="text-xs font-bold text-[#4A0E35] uppercase tracking-wider mb-4 flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-[#FFA000]" />
-                  <span>Curated Tour Highlights</span>
-                </h3>
+              <h3 className="mt-10 font-serif text-2xl font-semibold text-[#4A0E35]">Tour highlights</h3>
+              <ul className="mt-4 grid gap-x-10 sm:grid-cols-2">
+                {tour.highlights.map((hl) => (
+                  <li key={hl} className="flex items-start gap-3 border-b border-[#EADBDF] py-3.5 text-[15px] leading-relaxed text-[#4E3143]">
+                    <span aria-hidden="true" className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#F05A28]" />
+                    {hl}
+                  </li>
+                ))}
+              </ul>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {tour.highlights.map((hl, i) => (
-                    <div
-                      key={i}
-                      className="p-3 rounded-2xl bg-[#FAF4F8] border border-[#F0E6EC] flex items-start gap-2.5 text-xs text-[#4E3143]"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-[#F05A28] shrink-0 mt-0.5" />
-                      <span className="font-medium leading-relaxed">{hl}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Cinematic Tour Video Preview Teaser Box (only when this tour has its own video) */}
-            {hasOwnVideo && (
-            <div className="bg-gradient-to-br from-[#24061A] to-[#3B0827] rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
-              <div className="absolute right-0 top-0 bottom-0 w-1/2 opacity-20 hidden md:block">
-                <img
-                  src={tour.heroImage}
-                  alt="Tour visual"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-
-              <div className="relative z-10 max-w-lg">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFA000] text-[#24061A] text-[10px] font-bold uppercase tracking-wider mb-3">
-                  <Play className="w-3 h-3 fill-[#24061A]" />
-                  <span>Cinematic Route Preview</span>
-                </span>
-                <h3 className="font-serif text-xl sm:text-2xl font-bold text-white mb-2">
-                  Experience {tour.title} on Video
-                </h3>
-                <p className="text-xs text-white/80 leading-relaxed mb-5">
-                  A short video of the route, the monuments and the drive on this itinerary.
-                </p>
+              {hasOwnVideo && (
                 <button
                   type="button"
                   onClick={() => setShowVideoModal(true)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F05A28] to-[#FFA000] text-[#24061A] text-xs font-bold shadow-lg hover:brightness-110 transition-all cursor-pointer"
+                  className="group mt-10 flex w-full items-center gap-5 rounded-xl border border-[#E3D2D9] bg-white p-3 text-left transition-colors hover:border-[#4A0E35]"
                 >
-                  <Play className="w-4 h-4 fill-[#24061A]" />
-                  <span>Play Cinematic Tour Video</span>
+                  <span className="relative h-20 w-32 shrink-0 overflow-hidden rounded-lg bg-[#24061A]">
+                    <img src={thumb(tour.videoPoster || tour.heroImage, 320)} alt="" loading="lazy" className="h-full w-full object-cover opacity-80" />
+                    <span className="absolute inset-0 flex items-center justify-center">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90">
+                        <Play className="h-4 w-4 fill-[#4A0E35] text-[#4A0E35]" aria-hidden="true" />
+                      </span>
+                    </span>
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-serif text-xl font-semibold text-[#4A0E35] group-hover:text-[#A53A0C]">
+                      Watch a short video of the route
+                    </span>
+                    <span className="mt-1 block text-[15px] text-[#5C4452]">The sights and the drive on this itinerary.</span>
+                  </span>
                 </button>
-              </div>
-            </div>
-            )}
+              )}
+            </section>
 
-            {/* Comprehensive Day-by-Day Itinerary WITH PHOTOS */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EADBDF] shadow-md">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
-                <div>
-                  <h2 className="font-serif text-2xl font-bold text-[#4A0E35]">
-                    Day-by-Day Detailed Itinerary & Attractions
-                  </h2>
-                  <p className="text-xs text-[#735467] mt-1">
-                    {tour.itinerary.length === 1
-                      ? 'Full-day plan with timings, stops and sights'
-                      : `${tour.itinerary.length}-day plan with overnight stays, stops and sights`}
-                  </p>
-                </div>
+            {/* Day-by-day itinerary: a real sequence, so a numbered timeline */}
+            <section aria-labelledby="itinerary-h">
+              <h2 id="itinerary-h" className={h2}>Day-by-Day Detailed Itinerary &amp; Attractions</h2>
+              <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#5C4452]">
+                {tour.itinerary.length === 1
+                  ? 'Full-day plan with timings, stops and sights. Every stop can be changed to suit you.'
+                  : `${tour.itinerary.length}-day plan with overnight stays, stops and sights. Every day can be changed to suit you.`}
+              </p>
 
-                <span className="text-[11px] font-bold text-[#F05A28] bg-[#FFF5EE] px-3 py-1 rounded-full border border-[#F05A28]/20 self-start sm:self-auto">
-                  Private Chauffeur Guided
-                </span>
-              </div>
-
-              {/* Day Timeline Tabs */}
-              <div className="flex gap-2 overflow-x-auto no-scrollbar pb-3 border-b border-[#F0E6EC] mb-6">
-                {tour.itinerary.map((item) => (
-                  <button
-                    key={item.day}
-                    onClick={() => setActiveDay(item.day)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                      activeDay === item.day
-                        ? 'bg-[#4A0E35] text-white shadow-sm'
-                        : 'bg-[#FAF4F8] text-[#735467] hover:text-[#4A0E35]'
-                    }`}
-                  >
-                    Day {item.day}
-                  </button>
-                ))}
-              </div>
-
-              {/* Active Day Detail Display with Image Showcase */}
-              {tour.itinerary.map((item) => {
-                // Every day is rendered into the HTML so search engines and AI crawlers see the
-                // full itinerary; inactive days are only hidden with CSS.
-                return (
-                  <div
-                    key={item.day}
-                    className={item.day === activeDay ? 'animate-fadeIn space-y-6' : 'hidden'}
-                  >
-                    {/* Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#F0E6EC]">
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-8 h-8 rounded-xl bg-[#F05A28] text-white font-bold text-xs flex items-center justify-center shadow-xs">
+              <ol className="mt-10">
+                {tour.itinerary.map((item, idx) => {
+                  const last = idx === tour.itinerary.length - 1;
+                  return (
+                    <li key={item.day} className="relative grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:gap-x-6">
+                      {/* Marker and connecting line */}
+                      <div className="relative flex justify-center">
+                        <span className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[#4A0E35] font-serif text-lg font-semibold text-white sm:h-14 sm:w-14 sm:text-2xl">
                           {item.day}
                         </span>
-                        <h3 className="font-serif text-lg font-bold text-[#4A0E35]">
+                        {!last && <span aria-hidden="true" className="absolute bottom-0 top-11 w-px bg-[#E3D2D9] sm:top-14" />}
+                      </div>
+
+                      <article className={`min-w-0 ${last ? '' : 'pb-12'}`}>
+                        <h3 className="pt-1.5 font-serif text-2xl font-semibold leading-snug text-[#4A0E35] sm:pt-3">
+                          <span className="sr-only">Day {item.day}: </span>
                           {item.title}
                         </h3>
-                      </div>
+                        {item.overnight && (
+                          <p className="mt-1.5 text-[15px] text-[#735467]">
+                            <span className="font-semibold text-[#4A0E35]">Overnight:</span> {item.overnight}
+                          </p>
+                        )}
 
-                      {item.overnight && (
-                        <div className="text-xs text-[#735467] bg-[#FAF4F8] px-3 py-1.5 rounded-xl border border-[#F0E6EC] flex items-center gap-1.5">
-                          <span className="font-semibold text-[#4A0E35]">Night Stay:</span>
-                          <span>{item.overnight}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Day Landmark Image */}
-                    {item.image && (
-                      <div className="rounded-2xl overflow-hidden border border-[#EADBDF] bg-black/5 relative group">
-                        <div className="h-64 sm:h-80 w-full overflow-hidden">
-                          <img
-                            src={item.image}
-                            alt={item.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 cursor-pointer"
-                            onClick={() => setSelectedEnlargedImage(item.image || null)}
-                          />
-                        </div>
-                        {item.imageCaption && (
-                          <div className="p-3 bg-[#24061A] text-white flex items-center justify-between text-xs">
-                            <span className="text-white/90 font-medium">{item.imageCaption}</span>
+                        {item.image && (
+                          <figure className="mt-5">
                             <button
                               type="button"
-                              onClick={() => setSelectedEnlargedImage(item.image || null)}
-                              className="text-[11px] text-[#FFA000] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                              onClick={() => setEnlarged({ src: item.image!, alt: item.imageCaption || item.title })}
+                              className="group block w-full overflow-hidden rounded-xl bg-[#EADBDF]"
                             >
-                              <Camera className="w-3 h-3" />
-                              <span>Enlarge</span>
+                              <img
+                                src={item.image}
+                                alt={item.imageCaption || item.title}
+                                loading="lazy"
+                                className="aspect-[16/9] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                              />
                             </button>
-                          </div>
+                            {item.imageCaption && (
+                              <figcaption className="mt-2 text-sm text-[#735467]">{item.imageCaption}</figcaption>
+                            )}
+                          </figure>
                         )}
-                      </div>
-                    )}
 
-                    <p className="text-xs sm:text-sm text-[#4E3143] leading-relaxed">
-                      {item.description}
-                    </p>
+                        <p className="mt-5 max-w-[68ch] text-[15px] leading-relaxed text-[#4E3143] sm:text-base">{item.description}</p>
 
-                    {item.activities && item.activities.length > 0 && (
-                      <div className="bg-[#FAF4F8] p-4 rounded-2xl border border-[#F0E6EC] space-y-2">
-                        <div className="text-[11px] font-bold text-[#4A0E35] uppercase tracking-wider">
-                          Key Day Activities & Halts:
-                        </div>
-                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {item.activities.map((act, idx) => (
-                            <li
-                              key={idx}
-                              className="text-xs text-[#523348] flex items-start gap-2"
-                            >
-                              <span className="text-[#F05A28] font-bold">•</span>
-                              <span>{act}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
+                        {item.activities && item.activities.length > 0 && (
+                          <ul className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-2">
+                            {item.activities.map((act) => (
+                              <li key={act} className="flex items-start gap-2.5 text-[15px] leading-relaxed text-[#5C4452]">
+                                <Check className="mt-1 h-4 w-4 shrink-0 text-[#A53A0C]" aria-hidden="true" />
+                                {act}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </article>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
 
-                    {/* Navigation between days */}
-                    <div className="flex items-center justify-between pt-4 border-t border-[#F0E6EC] text-xs">
-                      {item.day > 1 ? (
-                        <button
-                          onClick={() => setActiveDay(item.day - 1)}
-                          className="font-bold text-[#4A0E35] hover:text-[#F05A28] transition-colors cursor-pointer"
-                        >
-                          ← Previous (Day {item.day - 1})
-                        </button>
-                      ) : (
-                        <div />
-                      )}
-
-                      {item.day < tour.itinerary.length ? (
-                        <button
-                          onClick={() => setActiveDay(item.day + 1)}
-                          className="font-bold text-[#F05A28] hover:underline cursor-pointer"
-                        >
-                          Next (Day {item.day + 1}) →
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => onOpenBooking(tour.title)}
-                          className="font-bold text-[#F05A28] hover:underline cursor-pointer"
-                        >
-                          Ready to Plan? Inquire Now →
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Visual Strip of All Itinerary Days */}
-              <div className="mt-8 pt-6 border-t border-[#F0E6EC]">
-                <div className="text-xs font-bold text-[#4A0E35] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                  <ImageIcon className="w-4 h-4 text-[#F05A28]" />
-                  <span>Itinerary Days Photo Gallery</span>
+            {/* Inclusions and exclusions */}
+            <section aria-labelledby="inclusions-h">
+              <h2 id="inclusions-h" className={h2}>What this tour includes</h2>
+              <div className="mt-8 grid gap-10 md:grid-cols-2">
+                <div>
+                  <h3 className="border-b-2 border-[#4A0E35] pb-3 font-serif text-xl font-semibold text-[#4A0E35]">What’s Included</h3>
+                  <ul>
+                    {tour.inclusions.map((inc) => (
+                      <li key={inc} className="flex items-start gap-3 border-b border-[#EADBDF] py-3 text-[15px] leading-relaxed text-[#4E3143]">
+                        <Check className="mt-1 h-4 w-4 shrink-0 text-[#0F7A4D]" aria-hidden="true" />
+                        {inc}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                  {tour.itinerary.map((it) => (
-                    <button
-                      key={it.day}
-                      type="button"
-                      onClick={() => setActiveDay(it.day)}
-                      className={`relative rounded-xl overflow-hidden aspect-video border-2 transition-all cursor-pointer ${
-                        activeDay === it.day
-                          ? 'border-[#F05A28] ring-2 ring-[#F05A28]/20 scale-105'
-                          : 'border-transparent opacity-80 hover:opacity-100'
-                      }`}
-                    >
-                      <img
-                        src={it.image || tour.heroImage}
-                        alt={`Day ${it.day}`}
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                        <span className="text-[10px] font-bold text-white">Day {it.day}</span>
-                      </div>
-                    </button>
-                  ))}
+                <div>
+                  <h3 className="border-b-2 border-[#E3D2D9] pb-3 font-serif text-xl font-semibold text-[#4A0E35]">Exclusions</h3>
+                  <ul>
+                    {tour.exclusions.map((exc) => (
+                      <li key={exc} className="flex items-start gap-3 border-b border-[#EADBDF] py-3 text-[15px] leading-relaxed text-[#5C4452]">
+                        <X className="mt-1 h-4 w-4 shrink-0 text-[#9A2E0C]" aria-hidden="true" />
+                        {exc}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
-            </div>
+            </section>
 
-            {/* Inclusions & Exclusions */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {/* Inclusions */}
-              <div className="bg-white rounded-3xl p-6 border border-[#EADBDF] shadow-md space-y-4">
-                <h3 className="font-serif text-lg font-bold text-[#4A0E35] flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                  <span>What’s Included</span>
-                </h3>
-                <ul className="space-y-2.5">
-                  {tour.inclusions.map((inc, i) => (
-                    <li key={i} className="text-xs text-[#523348] flex items-start gap-2">
-                      <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                      <span>{inc}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Exclusions */}
-              <div className="bg-white rounded-3xl p-6 border border-[#EADBDF] shadow-md space-y-4">
-                <h3 className="font-serif text-lg font-bold text-[#4A0E35] flex items-center gap-2">
-                  <XCircle className="w-5 h-5 text-rose-500 shrink-0" />
-                  <span>Exclusions</span>
-                </h3>
-                <ul className="space-y-2.5">
-                  {tour.exclusions.map((exc, i) => (
-                    <li key={i} className="text-xs text-[#735467] flex items-start gap-2">
-                      <span className="text-rose-400 font-bold">•</span>
-                      <span>{exc}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            {/* Page-specific FAQs (also emitted as FAQPage JSON-LD above) */}
+            {/* FAQ: same text as the FAQPage JSON-LD above */}
             {tour.faq && tour.faq.length > 0 && (
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EADBDF] shadow-md">
-                <h2 className="font-serif text-2xl font-bold text-[#4A0E35] mb-5">
-                  {tour.title}: Frequently Asked Questions
-                </h2>
-                <div className="space-y-3">
+              <section aria-labelledby="faq-h">
+                <h2 id="faq-h" className={h2}>{tour.title}: Frequently Asked Questions</h2>
+                <div className="mt-8 divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
                   {tour.faq.map((f, i) => (
-                    <details
-                      key={i}
-                      className="group rounded-2xl border border-[#F0E6EC] bg-[#FAF4F8] p-4"
-                      open={i === 0}
-                    >
-                      <summary className="cursor-pointer list-none flex items-start justify-between gap-3">
-                        <h3 className="text-sm font-bold text-[#4A0E35]">{f.question}</h3>
-                        <ChevronRight className="w-4 h-4 shrink-0 mt-0.5 text-[#F05A28] transition-transform group-open:rotate-90" />
+                    <details key={f.question} className="rh-faq group" open={i === 0}>
+                      <summary className="flex cursor-pointer items-start justify-between gap-6 py-5">
+                        <h3 className="font-serif text-xl font-semibold text-[#4A0E35]">{f.question}</h3>
+                        <Plus className="rh-plus mt-1 h-5 w-5 shrink-0 text-[#A53A0C]" aria-hidden="true" />
                       </summary>
-                      <p className="mt-3 text-xs sm:text-sm text-[#4E3143] leading-relaxed">{f.answer}</p>
+                      <p className="max-w-[68ch] pb-6 leading-relaxed text-[#4E3143]">{f.answer}</p>
                     </details>
                   ))}
                 </div>
-                <div className="mt-6 flex flex-wrap gap-3">
+                <p className="mt-6 text-[15px] text-[#5C4452]">
+                  Another question?{' '}
                   <button
                     type="button"
                     onClick={() => onOpenBooking(tour.title)}
-                    className="inline-flex items-center gap-2 min-h-[44px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#F05A28] to-[#FFA000] text-[#24061A] text-xs font-bold shadow-md hover:brightness-110 cursor-pointer"
+                    className="font-semibold text-[#A53A0C] underline underline-offset-4 hover:no-underline"
                   >
-                    <Calendar className="w-4 h-4" />
-                    <span>Enquire Now</span>
-                  </button>
-                  <a
-                    href="tel:+918527221039"
-                    className="inline-flex items-center gap-2 min-h-[44px] px-5 py-3 rounded-xl border border-[#EADBDF] bg-white text-[#4A0E35] text-xs font-bold hover:bg-[#FAF4F8]"
-                  >
-                    <span>Call +91 85272 21039</span>
+                    Send an enquiry
+                  </button>{' '}
+                  or call{' '}
+                  <a href={PHONE_TEL} className="whitespace-nowrap font-semibold text-[#4A0E35] hover:underline">
+                    {PHONE_DISPLAY}
                   </a>
-                </div>
-              </div>
+                  .
+                </p>
+              </section>
             )}
           </div>
 
-          {/* Sidebar / Sticky Booking & Concierge */}
-          <div className="lg:col-span-4 space-y-6">
-            {/* Inline enquiry: the visitor can send a request without opening a pop-up */}
-            <div className="sticky top-24 rounded-2xl border border-[#EADBDF] bg-white p-5 sm:p-6 shadow-[0_24px_60px_-30px_rgba(36,6,26,0.45)]">
-              <dl className="mb-5 grid grid-cols-2 gap-3 border-b border-[#F0E4E9] pb-5 text-sm">
+          {/* Sticky enquiry */}
+          <aside id="enquire" className="scroll-mt-24">
+            <div className="rounded-2xl border border-[#EADBDF] bg-white p-5 sm:p-6 lg:sticky lg:top-24">
+              <dl className="mb-5 grid grid-cols-2 gap-3 border-b border-[#F0E4E9] pb-5 text-[15px]">
                 <div>
-                  <dt className="text-[#735467]">Length</dt>
-                  <dd className="mt-0.5 font-semibold text-[#4A0E35]">{tour.duration.replace(/\s*\(.*\)/, '')}</dd>
+                  <dt className="text-sm text-[#735467]">Length</dt>
+                  <dd className="mt-0.5 font-semibold text-[#4A0E35]">{shortDuration(tour.duration)}</dd>
                 </div>
                 <div>
-                  <dt className="text-[#735467]">Car</dt>
+                  <dt className="text-sm text-[#735467]">Car</dt>
                   <dd className="mt-0.5 font-semibold text-[#4A0E35]">Private, with driver</dd>
                 </div>
               </dl>
@@ -633,89 +445,135 @@ export const TourDetailPage: React.FC = () => {
                 note="Private tour, changed to suit you. We reply on WhatsApp with the plan and a quote, usually the same day."
               />
             </div>
-          </div>
+          </aside>
         </div>
       </div>
 
-      {/* Cinematic Video Player Modal */}
+      {/* Related tours */}
+      {relatedTours.length > 0 && (
+        <section aria-labelledby="related-h" className="border-t border-[#EADBDF] bg-white">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+              <h2 id="related-h" className={h2}>Related tour packages</h2>
+              <Link href="/tours" className="whitespace-nowrap text-[15px] font-semibold text-[#A53A0C] hover:underline">
+                All tour packages
+              </Link>
+            </div>
+            <ul className="mt-8 grid gap-x-10 md:grid-cols-3">
+              {relatedTours.map((t) => (
+                <li key={t.id} className="border-b border-[#EADBDF]">
+                  <Link href={`/tour/${t.id}`} className="group flex items-center gap-4 py-4">
+                    <img src={thumb(t.heroImage)} alt="" loading="lazy" className="h-20 w-24 shrink-0 rounded-lg object-cover" />
+                    <span className="min-w-0">
+                      <span className="block font-semibold leading-snug text-[#24131E] group-hover:text-[#A53A0C]">{t.title}</span>
+                      <span className="mt-1 block text-sm text-[#735467]">
+                        {shortDuration(t.duration)} · {t.destinations.slice(0, 3).join(', ')}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* Closing request on the plum band */}
+      <section aria-labelledby="plan-h" className="bg-[#4A0E35]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8">
+          <div className="text-white">
+            <h2 id="plan-h" className="font-serif text-3xl font-semibold leading-tight md:text-5xl">
+              Tell us your dates for this tour. We will plan the rest.
+            </h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/80">
+              Tell us when you want to travel and who is coming. We send the day-by-day plan, hotels, car and guides to
+              your WhatsApp. No payment is needed to get a plan, and nothing is booked until you say yes.
+            </p>
+          </div>
+          <LeadForm source={`Tour page closing form: ${tour.id}`} trip={tour.title} title="Send your trip request" />
+        </div>
+      </section>
+
+      {/* Video modal */}
       {showVideoModal && hasOwnVideo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
-          <div className="relative bg-[#1A0512] rounded-3xl overflow-hidden max-w-3xl w-full shadow-2xl border border-white/20">
-            {/* Modal Header */}
-            <div className="p-4 bg-[#24061A] text-white flex items-center justify-between border-b border-white/10">
-              <div className="flex items-center gap-2">
-                <Play className="w-4 h-4 text-[#FFA000] fill-[#FFA000]" />
-                <span className="text-xs font-bold">{tour.title} — Video Tour</span>
-              </div>
-              <div className="flex items-center gap-2">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${tour.title} video`}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
+          onClick={() => setShowVideoModal(false)}
+        >
+          <div className="w-full max-w-3xl overflow-hidden rounded-2xl bg-[#24061A]" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between gap-4 px-4 py-3 text-white">
+              <span className="min-w-0 truncate text-[15px] font-semibold">{tour.title}</span>
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setIsVideoMuted(!isVideoMuted)}
-                  className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+                  aria-label={isVideoMuted ? 'Unmute video' : 'Mute video'}
+                  className="rounded-full p-2 text-white transition-colors hover:bg-white/15"
                 >
-                  {isVideoMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                  {isVideoMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowVideoModal(false)}
-                  className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+                  aria-label="Close video"
+                  className="rounded-full p-2 text-white transition-colors hover:bg-white/15"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="h-5 w-5" />
                 </button>
               </div>
             </div>
-
-            {/* Video Player */}
-            <div className="aspect-video w-full bg-black relative">
-              <video
-                src={tour.videoUrl}
-                poster={tour.heroImage}
-                autoPlay
-                controls
-                muted={isVideoMuted}
-                playsInline
-                className="w-full h-full object-cover"
-              />
-            </div>
-
-            {/* Modal Footer */}
-            <div className="p-4 bg-[#24061A] flex items-center justify-between text-xs text-white">
-              <span className="text-white/80">Experience this breathtaking circuit with Rangrez Holidays</span>
+            <video
+              src={tour.videoUrl}
+              poster={tour.videoPoster || tour.heroImage}
+              autoPlay
+              controls
+              muted={isVideoMuted}
+              playsInline
+              className="aspect-video w-full bg-black object-cover"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[15px] text-white/80">
+              <span>Like the look of it? Get the plan for your dates.</span>
               <button
                 type="button"
                 onClick={() => {
                   setShowVideoModal(false);
                   onOpenBooking(tour.title);
                 }}
-                className="px-4 py-2 rounded-xl bg-[#F05A28] text-white font-bold hover:brightness-110 transition-all cursor-pointer"
+                className="rounded-lg bg-[#F05A28] px-4 py-2.5 font-semibold text-white transition-colors hover:bg-[#D9481A]"
               >
-                Inquire This Tour Now
+                Enquire about this tour
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Enlarged Image Lightbox */}
-      {selectedEnlargedImage && (
+      {/* Photo lightbox */}
+      {enlarged && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-fadeIn cursor-pointer"
-          onClick={() => setSelectedEnlargedImage(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={enlarged.alt}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+          onClick={() => setEnlarged(null)}
         >
-          <div className="relative max-w-4xl max-h-[85vh] rounded-2xl overflow-hidden shadow-2xl">
-            <button
-              type="button"
-              onClick={() => setSelectedEnlargedImage(null)}
-              className="absolute top-4 right-4 p-2 rounded-full bg-black/60 text-white hover:bg-black/90 transition-colors cursor-pointer z-10"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <img
-              src={selectedEnlargedImage}
-              alt="Enlarged vista"
-              className="w-full h-full object-contain max-h-[85vh]"
-            />
-          </div>
+          <button
+            type="button"
+            onClick={() => setEnlarged(null)}
+            aria-label="Close photo"
+            className="absolute right-4 top-4 rounded-full bg-black/60 p-2 text-white transition-colors hover:bg-black/90"
+          >
+            <X className="h-6 w-6" />
+          </button>
+          <img
+            src={thumb(enlarged.src, 1600)}
+            alt={enlarged.alt}
+            className="max-h-[85vh] max-w-full rounded-xl object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
         </div>
       )}
     </div>

@@ -31,9 +31,6 @@ export const TOUR_PACKAGES: TourPackage[] = [
     tourType: 'Private Chauffeur',
     groupSize: 'Private / Custom Family Departures',
     travelStyles: ['family', 'friends', 'solo', 'corporate'],
-    rating: 4.92,
-    reviewsCount: 342,
-    startingPrice: '₹14,999 / person',
     itinerary: [
       {
         day: 1,
@@ -173,9 +170,6 @@ export const TOUR_PACKAGES: TourPackage[] = [
     tourType: 'Luxury Guided',
     groupSize: 'Private Couple, Family & Luxury Group Charters',
     travelStyles: ['honeymoon', 'family', 'friends', 'corporate'],
-    rating: 4.96,
-    reviewsCount: 428,
-    startingPrice: '₹28,500 / person',
     itinerary: [
       {
         day: 1,
@@ -340,9 +334,6 @@ export const TOUR_PACKAGES: TourPackage[] = [
     tourType: 'Pilgrimage Special',
     groupSize: 'Family Pilgrimage, Senior Citizen Friendly & Dedicated Yatra Groups',
     travelStyles: ['family', 'solo'],
-    rating: 4.91,
-    reviewsCount: 512,
-    startingPrice: '₹24,999 / person',
     itinerary: [
       {
         day: 1,
@@ -524,9 +515,6 @@ export const TOUR_PACKAGES: TourPackage[] = [
     tourType: 'Express Day Tour',
     groupSize: 'Solo, Couples, Families & Executive Delegations',
     travelStyles: ['family', 'honeymoon', 'solo', 'corporate', 'friends'],
-    rating: 4.89,
-    reviewsCount: 680,
-    startingPrice: '₹4,499 / car',
     itinerary: [
       {
         day: 1,
@@ -614,9 +602,6 @@ export const TOUR_PACKAGES: TourPackage[] = [
     tourType: 'Express Day Tour',
     groupSize: 'Private Chauffeur Tour',
     travelStyles: ['family', 'solo', 'friends', 'corporate'],
-    rating: 4.86,
-    reviewsCount: 290,
-    startingPrice: '₹3,299 / car',
     itinerary: [
       {
         day: 1,
@@ -695,9 +680,6 @@ export const TOUR_PACKAGES: TourPackage[] = [
     tourType: 'Express Day Tour',
     groupSize: 'Private Group / Family',
     travelStyles: ['family', 'friends', 'corporate', 'honeymoon'],
-    rating: 4.88,
-    reviewsCount: 310,
-    startingPrice: '₹6,499 / car',
     itinerary: [
       {
         day: 1,
@@ -771,9 +753,6 @@ export const TOUR_PACKAGES: TourPackage[] = [
     tourType: 'Express Day Tour',
     groupSize: 'Spiritual Family & Senior Citizen Pilgrimage',
     travelStyles: ['family', 'solo'],
-    rating: 4.93,
-    reviewsCount: 450,
-    startingPrice: '₹4,999 / car',
     itinerary: [
       {
         day: 1,
@@ -851,9 +830,6 @@ export const TOUR_PACKAGES: TourPackage[] = [
     tourType: 'Himalayan Explorer',
     groupSize: 'Couples, Families & Private Small Groups',
     travelStyles: ['honeymoon', 'friends', 'family', 'corporate'],
-    rating: 4.95,
-    reviewsCount: 388,
-    startingPrice: '₹19,800 / person',
     itinerary: [
       {
         day: 1,
@@ -989,9 +965,6 @@ export const TOUR_PACKAGES: TourPackage[] = [
     tourType: 'Himalayan Explorer',
     groupSize: 'Adventure Lovers, Photographers & Small Groups',
     travelStyles: ['friends', 'solo'],
-    rating: 4.97,
-    reviewsCount: 215,
-    startingPrice: '₹26,400 / person',
     itinerary: [
       {
         day: 1,

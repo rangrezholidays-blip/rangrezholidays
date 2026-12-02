@@ -13,5 +13,11 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default function Page() {
-  return <TaxiLandingView page={{ ...TEMPO_TRAVELLER_PAGE, kind: 'service' }} path={PATH} />;
+  return (
+    <TaxiLandingView
+      page={{ ...TEMPO_TRAVELLER_PAGE, kind: 'service' }}
+      path={PATH}
+      trip="Tempo Traveller on rent in Delhi"
+    />
+  );
 }

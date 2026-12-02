@@ -162,19 +162,8 @@ export interface TravelStyle {
   matchingTourIds: string[];
   travelPacing: string;
   bestMonths: string;
-  startingPrice: string;
   stats: {
-    toursCount: number;
-    satisfactionRate: string;
     avgTripDays: string;
-  };
-  testimonial: {
-    name: string;
-    city: string;
-    quote: string;
-    tourTaken: string;
-    rating: number;
-    avatar: string;
   };
   faqs: TravelStyleFAQ[];
 }

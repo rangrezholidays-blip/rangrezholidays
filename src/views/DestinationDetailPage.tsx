@@ -1,43 +1,29 @@
 'use client';
 
-import React, { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import {
-  MapPin,
-  Calendar,
-  Sun,
-  ShieldCheck,
-  Car,
-  CheckCircle2,
-  ArrowRight,
-  MessageSquare,
-  Sparkles,
-  ChevronRight,
-  Info,
-  Clock,
-  Compass,
-} from 'lucide-react';
+import { ChevronRight, Plus } from 'lucide-react';
+import { LeadForm } from '../components/LeadForm';
 import { DESTINATIONS_DATA } from '../data/destinationsData';
 import { TOUR_PACKAGES } from '../data/toursData';
-import { TAXI_FLEET } from '../data/taxiData';
-import { useApp } from '../lib/app-context';
 import { SITE_URL } from '../data/seoData';
+import { PHONE_DISPLAY, whatsappLink } from '../lib/site';
 
 // Keyword-focused main headings for destinations that target a "tour packages" search.
 // Any destination not listed here keeps its plain name as the h1.
 const H1_OVERRIDES: Record<string, string> = {
-  rajasthan: 'Rajasthan Tour Packages',
-  agra: 'Agra Tour Packages & Taj Mahal Tours',
-  delhi: 'Delhi Tour Packages & Sightseeing',
-  uttarakhand: 'Uttarakhand Tour Packages & Char Dham Yatra',
-  himachal: 'Himachal Tour Packages: Shimla, Manali & Spiti',
+  rajasthan: 'Rajasthan tour packages from Delhi',
+  agra: 'Agra tour packages & Taj Mahal tours from Delhi',
+  delhi: 'Delhi tour packages & sightseeing',
+  uttarakhand: 'Uttarakhand tour packages & Char Dham Yatra from Delhi',
+  himachal: 'Himachal tour packages from Delhi: Shimla, Manali & Spiti',
 };
 
+const thumb = (url: string) => url.replace(/w=\d+/, 'w=240');
+const shortDuration = (d: string) => d.replace(/\s*\(.*\)/, '');
+
 export const DestinationDetailPage: React.FC = () => {
-  const { onOpenBooking } = useApp();
   const { destinationId } = useParams<{ destinationId: string }>();
-  const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
 
   const destination = DESTINATIONS_DATA.find(
     (d) => d.id.toLowerCase() === destinationId?.toLowerCase()
@@ -45,19 +31,16 @@ export const DestinationDetailPage: React.FC = () => {
 
   if (!destination) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4 bg-[#FAF7F5]">
-        <MapPin className="w-16 h-16 text-[#F05A28] mb-4" />
-        <h1 className="font-serif text-3xl font-bold text-[#4A0E35]">Destination Not Found</h1>
-        <p className="mt-2 text-sm text-[#735467] max-w-md">
-          The destination you are seeking is either unavailable or has been relocated.
-        </p>
-        <Link
-          href="/destinations"
-          className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#4A0E35] text-white font-bold text-xs shadow-md hover:bg-[#380927]"
-        >
-          <span>View All 5 Destinations</span>
-          <ArrowRight className="w-4 h-4" />
-        </Link>
+      <div className="flex min-h-[70vh] flex-col items-start justify-center bg-[#FAF7F5] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-7xl">
+          <h1 className="font-serif text-4xl font-semibold text-[#4A0E35]">Destination not found</h1>
+          <p className="mt-3 max-w-xl text-lg leading-relaxed text-[#5C4452]">
+            The destination you are looking for is not on this site.
+          </p>
+          <Link href="/destinations" className="mt-6 inline-block text-[15px] font-semibold text-[#A53A0C] hover:underline">
+            See all 5 destinations
+          </Link>
+        </div>
       </div>
     );
   }
@@ -67,11 +50,38 @@ export const DestinationDetailPage: React.FC = () => {
     destination.popularTours.includes(pkg.id)
   );
 
-  // Filter recommended vehicles
-  const matchedVehicles = TAXI_FLEET.slice(0, 3);
-
-  const galleryImages = [destination.heroImage, ...(destination.gallery || [])];
   const heading = H1_OVERRIDES[destination.id] ?? destination.name;
+  const bestTime = destination.bestTimeToVisit.split('(')[0].trim();
+  const photos = Array.from(new Set(destination.gallery || [])).filter((p) => p !== destination.heroImage).slice(0, 3);
+
+  // Answer-first FAQ built only from this destination's data; the FAQPage JSON-LD uses the same array.
+  const faqs: { q: string; a: string }[] = [
+    {
+      q: `When is the best time to visit ${destination.name}?`,
+      a: `${destination.bestTimeToVisit}. ${destination.climateInfo}`,
+    },
+    ...(relatedTours.length > 0
+      ? [
+          {
+            q: `Which ${destination.name} tour packages can I book from Delhi?`,
+            a: `${relatedTours.map((t) => `${t.title} (${shortDuration(t.duration)})`).join('; ')}. Every tour is private, with your own car and driver, and can be changed to suit your dates.`,
+          },
+        ]
+      : []),
+    {
+      q: `Which car is best for a ${destination.name} trip?`,
+      a: `For ${destination.name} we recommend: ${destination.recommendedVehicles.join(', ')}. The right choice depends on how many people are travelling and how much luggage you carry.`,
+    },
+    {
+      q: `Any tips before visiting ${destination.name}?`,
+      a: destination.travelTips.join(' '),
+    },
+    {
+      q: `How do I get a quote for a ${destination.name} tour?`,
+      a: `Send your dates with the form on this page, on WhatsApp or by calling ${PHONE_DISPLAY}. We send a day-by-day plan and quote on WhatsApp, usually the same day.`,
+    },
+  ];
+
   const breadcrumbLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -81,339 +91,270 @@ export const DestinationDetailPage: React.FC = () => {
       { '@type': 'ListItem', position: 3, name: destination.name, item: `${SITE_URL}/destination/${destination.id}` },
     ],
   };
+  const faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  };
 
+  const trip = `${destination.name} tour`;
 
   return (
-    <div className="bg-[#FAF7F5] min-h-screen">
+    <div className="bg-[#FAF7F5]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
+      />
 
-      {/* Breadcrumbs */}
-      <div className="bg-white border-b border-[#EADBDF] py-3 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex items-center gap-2 text-xs font-medium text-[#735467]">
-          <Link href="/" className="hover:text-[#4A0E35]">
-            Home
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-[#C4B0BC]" />
-          <Link href="/destinations" className="hover:text-[#4A0E35]">
-            Destinations
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-[#C4B0BC]" />
-          <span className="text-[#F05A28] font-bold">{destination.name}</span>
+      {/* Hero: photo, keyword h1 and the enquiry form on the first screen */}
+      <section className="relative isolate overflow-hidden bg-[#24061A]">
+        <img
+          src={destination.heroImage}
+          alt={`${heading} - ${destination.tagline}`}
+          fetchPriority="high"
+          className="rh-photo absolute inset-0 -z-10 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(36,6,26,0.94)_0%,rgba(74,14,53,0.84)_45%,rgba(74,14,53,0.3)_100%)]" />
+
+        <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+          <nav aria-label="Breadcrumb">
+            <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/75">
+              <li><Link href="/" className="hover:text-white hover:underline">Home</Link></li>
+              <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
+              <li><Link href="/destinations" className="hover:text-white hover:underline">Destinations</Link></li>
+              <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
+              <li aria-current="page" className="font-semibold text-white">{destination.name}</li>
+            </ol>
+          </nav>
         </div>
-      </div>
 
-      {/* Hero Section */}
-      <section className="relative bg-[#26071B] text-white py-16 sm:py-20 overflow-hidden">
-        <div className="absolute inset-0 z-0 opacity-45">
-          <img
-            src={destination.heroImage}
-            alt={`${heading} - ${destination.tagline}`}
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#200516]/95 via-[#200516]/75 to-transparent" />
-        </div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFA000] text-[#3B0827] text-xs font-bold tracking-wide uppercase mb-4 shadow-md">
-              <Compass className="w-3.5 h-3.5" />
-              <span>{destination.state}</span>
-            </div>
-
-            <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight">
-              {heading}
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-14 pt-8 sm:px-6 md:pt-12 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8 lg:pb-20 lg:pt-14">
+          <div className="min-w-0 text-white">
+            <h1 className="font-serif text-4xl font-semibold leading-[1.05] md:text-5xl lg:text-6xl">
+              <span className="rh-line block" style={{ '--i': 0 } as React.CSSProperties}>{heading}</span>
             </h1>
-
-            <p className="mt-3 font-serif text-lg sm:text-xl text-[#FFA000] italic">
+            <p className="rh-line mt-4 font-serif text-xl italic text-[#FFA000]" style={{ '--i': 1 } as React.CSSProperties}>
               {destination.tagline}
             </p>
-
-            <p className="mt-5 text-sm sm:text-base text-white/85 leading-relaxed">
+            <p className="rh-line mt-5 max-w-xl text-lg leading-relaxed text-white/85" style={{ '--i': 2 } as React.CSSProperties}>
               {destination.overview}
             </p>
+            <dl className="rh-line mt-7 grid max-w-xl gap-x-8 gap-y-3 text-[15px] sm:grid-cols-2" style={{ '--i': 3 } as React.CSSProperties}>
+              <div>
+                <dt className="text-white/65">State</dt>
+                <dd className="font-semibold">{destination.state}</dd>
+              </div>
+              <div>
+                <dt className="text-white/65">Best months</dt>
+                <dd className="font-semibold text-[#FFA000]">{bestTime}</dd>
+              </div>
+            </dl>
+          </div>
 
-            {/* Quick Actions */}
-            <div className="mt-8 flex flex-wrap gap-4">
-              <button
-                onClick={() => onOpenBooking(destination.name)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#F05A28] to-[#FFA000] text-[#24061A] text-xs font-bold shadow-lg hover:brightness-110 transition-all cursor-pointer"
-              >
-                <Calendar className="w-4 h-4" />
-                <span>Plan a Custom Trip to {destination.name}</span>
-              </button>
+          <LeadForm
+            source={`Destination page hero form: ${destination.id}`}
+            trip={trip}
+            title={`Plan your ${destination.name} trip`}
+            className="rh-card"
+          />
+        </div>
+      </section>
 
-              <a
-                href={`https://wa.me/918527221039?text=Namaste%20Rangrez%20Holidays%2C%20I%20want%20to%20plan%20a%20private%20trip%20to%20${encodeURIComponent(destination.name)}.`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition-colors cursor-pointer"
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span>WhatsApp Expert</span>
-              </a>
-            </div>
+      {/* Places to see */}
+      <section aria-labelledby="sights-h" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+          <div className="min-w-0">
+            <h2 id="sights-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+              Top iconic sights &amp; experiences in {destination.name}
+            </h2>
+            <ul className="mt-8 divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
+              {destination.topAttractions.map((att) => (
+                <li key={att.name} className="py-5">
+                  <h3 className="font-serif text-xl font-semibold text-[#4A0E35]">{att.name}</h3>
+                  <p className="mt-1.5 max-w-[68ch] text-[15px] leading-relaxed text-[#5C4452]">{att.description}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="min-w-0">
+            {photos.length > 0 && (
+              <div className="grid grid-cols-2 gap-3">
+                {photos.map((src, i) => (
+                  <img
+                    key={src}
+                    src={src}
+                    alt={`${destination.name} photo ${i + 1}`}
+                    loading="lazy"
+                    className={`w-full rounded-xl object-cover ${i === 0 ? 'col-span-2 aspect-[16/10]' : 'aspect-square'}`}
+                  />
+                ))}
+              </div>
+            )}
+            <h2 className="mt-10 font-serif text-2xl font-semibold leading-tight text-[#4A0E35] md:text-3xl">
+              Cultural heritage &amp; timeless significance
+            </h2>
+            <p className="mt-3 max-w-[68ch] text-[15px] leading-relaxed text-[#5C4452]">{destination.culturalSignificance}</p>
           </div>
         </div>
       </section>
 
-      {/* Main Content Layout */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          {/* Main Column */}
-          <div className="lg:col-span-8 space-y-12">
-            {/* Interactive Image Gallery */}
-            <div className="bg-white rounded-3xl p-5 border border-[#EADBDF] shadow-md">
-              <div className="aspect-[16/9] w-full rounded-2xl overflow-hidden bg-black/5 relative">
-                <img
-                  src={galleryImages[activeImageIndex] || destination.heroImage}
-                  alt={`${destination.name} photo ${activeImageIndex + 1}`}
-                  className="w-full h-full object-cover transition-all duration-500"
-                />
-              </div>
-
-              {/* Thumbnails */}
-              <div className="flex gap-3 mt-4 overflow-x-auto no-scrollbar pb-1">
-                {galleryImages.map((img, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setActiveImageIndex(idx)}
-                    className={`shrink-0 w-20 h-16 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                      activeImageIndex === idx
-                        ? 'border-[#F05A28] ring-2 ring-[#F05A28]/20 scale-105'
-                        : 'border-transparent opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    <img src={img} alt={`${destination.name} thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Cultural Significance & History */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EADBDF] shadow-md">
-              <h2 className="font-serif text-2xl font-bold text-[#4A0E35] mb-4 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#FFA000]" />
-                <span>Cultural Heritage & Timeless Significance</span>
-              </h2>
-              <p className="text-sm text-[#4E3143] leading-relaxed">
-                {destination.culturalSignificance}
-              </p>
-            </div>
-
-            {/* Top Iconic Attractions */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EADBDF] shadow-md">
-              <h2 className="font-serif text-2xl font-bold text-[#4A0E35] mb-6 flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-[#F05A28]" />
-                <span>Top Iconic Sights & Experiences in {destination.name}</span>
-              </h2>
-
-              <div className="space-y-4">
-                {destination.topAttractions.map((att, idx) => (
-                  <div
-                    key={idx}
-                    className="p-4 rounded-2xl bg-[#FAF4F8] border border-[#F0E6EC] hover:border-[#EADBDF] transition-colors"
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#4A0E35] to-[#F05A28] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
-                        {idx + 1}
-                      </div>
-                      <div>
-                        <h3 className="text-sm font-bold text-[#4A0E35]">{att.name}</h3>
-                        <p className="text-xs text-[#523348] mt-1 leading-relaxed">
-                          {att.description}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Curated Tour Packages Passing Through Destination */}
-            {relatedTours.length > 0 && (
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EADBDF] shadow-md">
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <h2 className="font-serif text-2xl font-bold text-[#4A0E35]">
-                      Curated Tour Packages Featuring {destination.name}
-                    </h2>
-                    <p className="text-xs text-[#735467] mt-1">
-                      Private chauffeur-guided itineraries with flexible departures
-                    </p>
-                  </div>
-                  <Link
-                    href="/tours"
-                    className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-[#F05A28] hover:underline"
-                  >
-                    <span>All Packages</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {relatedTours.map((tour) => (
-                    <div
-                      key={tour.id}
-                      className="border border-[#EADBDF] rounded-2xl overflow-hidden hover:shadow-lg transition-all group flex flex-col justify-between bg-white"
-                    >
-                      <div>
-                        <div className="h-44 overflow-hidden relative">
-                          <img
-                            src={tour.heroImage}
-                            alt={tour.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                          <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#4A0E35]/90 backdrop-blur-md text-white text-[11px] font-bold">
-                            {tour.duration}
-                          </span>
-                        </div>
-
-                        <div className="p-4">
-                          <h3 className="font-serif text-base font-bold text-[#4A0E35] group-hover:text-[#F05A28] transition-colors">
-                            {tour.title}
-                          </h3>
-                          <p className="text-xs text-[#735467] mt-1.5 line-clamp-2">
-                            {tour.tagline}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="p-4 pt-0 flex items-center justify-between border-t border-[#F0E6EC] mt-3">
-                        <span className="text-[11px] font-bold text-[#F05A28]">
-                          {tour.destinations.length} Destinations
-                        </span>
-                        <Link
-                          href={`/tour/${tour.id}`}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAF4F8] hover:bg-[#F05A28] hover:text-white text-[#4A0E35] text-xs font-bold transition-colors cursor-pointer"
-                        >
-                          <span>View Full Itinerary</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Travel Tips & Local Knowledge */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EADBDF] shadow-md">
-              <h2 className="font-serif text-2xl font-bold text-[#4A0E35] mb-4 flex items-center gap-2">
-                <Info className="w-5 h-5 text-[#FFA000]" />
-                <span>Insider Travel Tips & Route Advice</span>
-              </h2>
-              <div className="space-y-3">
-                {destination.travelTips.map((tip, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5 text-xs text-[#4E3143]">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>{tip}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+      {/* Best time to visit, travel tips and cars */}
+      <section aria-labelledby="when-h" className="border-y border-[#EADBDF] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-2 lg:gap-16 lg:px-8">
+          <div className="min-w-0">
+            <h2 id="when-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+              Best time to visit {destination.name}
+            </h2>
+            <p className="mt-5 font-serif text-2xl font-semibold text-[#24131E]">{bestTime}</p>
+            <p className="mt-2 max-w-[68ch] text-[15px] leading-relaxed text-[#5C4452]">{destination.bestTimeToVisit}</p>
+            <h3 className="mt-8 font-serif text-xl font-semibold text-[#4A0E35]">Climate &amp; seasonal guide</h3>
+            <p className="mt-2 max-w-[68ch] text-[15px] leading-relaxed text-[#5C4452]">{destination.climateInfo}</p>
           </div>
 
-          {/* Sidebar Column */}
-          <div className="lg:col-span-4 space-y-6">
-            {/* Quick Trip Planning Box */}
-            <div className="bg-gradient-to-br from-[#4A0E35] to-[#2D061F] rounded-3xl p-6 text-white shadow-xl sticky top-28">
-              <div className="inline-flex items-center gap-1 text-[#FFA000] text-xs font-bold uppercase tracking-wider mb-2">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Bespoke Travel Inquiry</span>
-              </div>
+          <div className="min-w-0">
+            <h2 className="font-serif text-2xl font-semibold leading-tight text-[#4A0E35] md:text-3xl">
+              Insider travel tips &amp; route advice
+            </h2>
+            <ul className="mt-5 space-y-3">
+              {destination.travelTips.map((tip) => (
+                <li key={tip} className="flex items-start gap-3 text-[15px] leading-relaxed text-[#5C4452]">
+                  <span aria-hidden="true" className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#F05A28]" />
+                  <span className="max-w-[68ch]">{tip}</span>
+                </li>
+              ))}
+            </ul>
 
-              <h3 className="font-serif text-xl font-bold">
-                Experience {destination.name} Privately
-              </h3>
-              <p className="text-xs text-white/80 mt-2 leading-relaxed">
-                Enjoy a private chauffeur, sanitized AC vehicle, handpicked heritage hotels, and licensed monument storytellers tailored to your dates.
-              </p>
-
-              <div className="mt-6 space-y-3">
-                <button
-                  onClick={() => onOpenBooking(destination.name)}
-                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#F05A28] to-[#FFA000] hover:brightness-110 text-[#24061A] text-xs font-bold shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Calendar className="w-4 h-4" />
-                  <span>Inquire Tour to {destination.name}</span>
-                </button>
-
-                <a
-                  href={`https://wa.me/918527221039?text=Namaste%20Rangrez%20Holidays%2C%20I%20want%20to%20know%20about%20travel%20packages%20for%20${encodeURIComponent(destination.name)}.`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-3 px-4 rounded-xl border border-white/20 hover:bg-white/10 text-white text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <MessageSquare className="w-4 h-4 text-emerald-400" />
-                  <span>Chat on WhatsApp</span>
-                </a>
-              </div>
-
-              {/* Destination Quick Facts */}
-              <div className="mt-6 pt-6 border-t border-white/10 space-y-3 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-white/60">State / Territory:</span>
-                  <span className="font-semibold text-white">{destination.state}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-white/60">Best Months:</span>
-                  <span className="font-semibold text-[#FFA000]">
-                    {destination.bestTimeToVisit.split('(')[0]}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-white/60">Tour Duration:</span>
-                  <span className="font-semibold text-white">Same Day to 10 Days</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Recommended Fleet */}
-            <div className="bg-white rounded-3xl p-6 border border-[#EADBDF] shadow-md">
-              <h3 className="font-serif text-lg font-bold text-[#4A0E35] mb-2 flex items-center gap-2">
-                <Car className="w-4 h-4 text-[#F05A28]" />
-                <span>Recommended Fleet for this Region</span>
-              </h3>
-              <p className="text-xs text-[#735467] mb-4">
-                Chauffeur-driven sanitized vehicles optimized for {destination.name} roads:
-              </p>
-
-              <div className="space-y-2">
-                {destination.recommendedVehicles.map((vehicleName, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 rounded-xl bg-[#FAF4F8] border border-[#F0E6EC] text-xs font-semibold text-[#4A0E35] flex items-center gap-2"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span>{vehicleName}</span>
-                  </div>
-                ))}
-              </div>
-
-              <Link
-                href="/taxi"
-                className="mt-4 block text-center text-xs font-bold text-[#F05A28] hover:underline"
-              >
-                View Taxi Fleet Specifications →
-              </Link>
-            </div>
-
-            {/* Climate & Weather */}
-            <div className="bg-white rounded-3xl p-6 border border-[#EADBDF] shadow-md">
-              <h3 className="font-serif text-lg font-bold text-[#4A0E35] mb-2 flex items-center gap-2">
-                <Sun className="w-4 h-4 text-[#FFA000]" />
-                <span>Climate & Seasonal Guide</span>
-              </h3>
-              <p className="text-xs text-[#523348] leading-relaxed">
-                {destination.climateInfo}
-              </p>
-            </div>
+            <h3 className="mt-8 font-serif text-xl font-semibold text-[#4A0E35]">Recommended cars for this region</h3>
+            <ul className="mt-3 divide-y divide-[#F0E4E9] border-y border-[#F0E4E9] text-[15px] text-[#24131E]">
+              {destination.recommendedVehicles.map((v) => (
+                <li key={v} className="py-2.5">{v}</li>
+              ))}
+            </ul>
+            <Link href="/taxi" className="mt-4 inline-block text-[15px] font-semibold text-[#A53A0C] hover:underline">
+              See the taxi fleet and routes
+            </Link>
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* Tours for this region, as rows with thumbnails */}
+      {relatedTours.length > 0 && (
+        <section aria-labelledby="tours-h" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <h2 id="tours-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+                Curated tour packages featuring {destination.name}
+              </h2>
+              <p className="mt-4 text-lg leading-relaxed text-[#5C4452]">
+                Private, chauffeur-driven itineraries from Delhi with flexible dates. Open one for the day-by-day plan.
+              </p>
+            </div>
+            <Link href="/tours" className="whitespace-nowrap text-[15px] font-semibold text-[#A53A0C] hover:underline">
+              All tour packages
+            </Link>
+          </div>
+
+          <ul className="mt-10 divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
+            {relatedTours.map((tour) => (
+              <li key={tour.id}>
+                <Link
+                  href={`/tour/${tour.id}`}
+                  className="group -mx-3 flex items-center gap-4 rounded-xl px-3 py-4 transition-colors hover:bg-white sm:gap-6"
+                >
+                  <img
+                    src={thumb(tour.heroImage)}
+                    alt=""
+                    loading="lazy"
+                    className="h-16 w-20 shrink-0 rounded-lg object-cover sm:h-20 sm:w-28"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-serif text-lg font-semibold leading-snug text-[#4A0E35] group-hover:text-[#A53A0C] sm:text-xl">
+                      {tour.title}
+                    </span>
+                    <span className="mt-1 block text-sm text-[#735467] sm:hidden">{shortDuration(tour.duration)}</span>
+                    <span className="mt-1 hidden max-w-[68ch] text-[15px] leading-relaxed text-[#5C4452] sm:line-clamp-1">
+                      {tour.tagline}
+                    </span>
+                    <span className="mt-1 block truncate text-sm text-[#735467]">{tour.destinations.join(', ')}</span>
+                  </span>
+                  <span className="hidden shrink-0 text-[15px] text-[#5C4452] sm:block">{shortDuration(tour.duration)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* FAQ: answer-first, mirrored in the FAQPage JSON-LD */}
+      <section aria-labelledby="faq-h" className="border-t border-[#EADBDF] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16 lg:px-8">
+          <div>
+            <h2 id="faq-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+              {destination.name} tour questions
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-[#5C4452]">
+              Anything else? Ask on{' '}
+              <a
+                href={whatsappLink(`Namaste Rangrez Holidays, I have a question about a ${destination.name} trip.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#0F7A4D] hover:underline"
+              >
+                WhatsApp
+              </a>
+              .
+            </p>
+          </div>
+          <div className="divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
+            {faqs.map((f, i) => (
+              <details key={f.q} className="rh-faq group" open={i === 0}>
+                <summary className="flex cursor-pointer items-start justify-between gap-6 py-5 font-serif text-xl font-semibold text-[#4A0E35]">
+                  {f.q}
+                  <Plus className="rh-plus mt-1 h-5 w-5 shrink-0 text-[#A53A0C]" aria-hidden="true" />
+                </summary>
+                <p className="max-w-[68ch] pb-6 leading-relaxed text-[#4E3143]">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Closing request: the same form, on the plum band */}
+      <section aria-labelledby="plan-h" className="bg-[#4A0E35]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8">
+          <div className="text-white">
+            <h2 id="plan-h" className="font-serif text-4xl font-semibold leading-tight md:text-5xl">
+              Experience {destination.name} privately
+            </h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/80">
+              Send your dates and who is travelling. We send a day-by-day plan with hotels, the car and guides to your
+              WhatsApp. No payment is needed to get a plan, and nothing is booked until you say yes.
+            </p>
+            <p className="mt-6 text-[15px] text-white/80">
+              Other regions:{' '}
+              {DESTINATIONS_DATA.filter((d) => d.id !== destination.id).map((d, i, arr) => (
+                <span key={d.id}>
+                  {i > 0 && (i === arr.length - 1 ? ' and ' : ', ')}
+                  <Link href={`/destination/${d.id}`} className="font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-[#FFA000]">
+                    {d.name}
+                  </Link>
+                </span>
+              ))}
+              .
+            </p>
+          </div>
+          <LeadForm source={`Destination page closing form: ${destination.id}`} trip={trip} title="Send your trip request" />
+        </div>
+      </section>
     </div>
   );
 };

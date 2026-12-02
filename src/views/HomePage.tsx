@@ -62,9 +62,9 @@ export function HomePage() {
         <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-14 pt-12 sm:px-6 md:pt-16 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8 lg:pb-20 lg:pt-20">
           <div className="text-white">
             <h1 className="font-serif text-[2.6rem] font-semibold leading-[1.02] sm:text-6xl lg:text-[4.25rem]">
-              <span className="rh-line" style={{ '--i': 0 } as React.CSSProperties}>Private tour</span>
-              <span className="rh-line" style={{ '--i': 1 } as React.CSSProperties}>packages from Delhi,</span>
-              <span className="rh-line" style={{ '--i': 2 } as React.CSSProperties}>with your own driver</span>
+              <span className="rh-line block" style={{ '--i': 0 } as React.CSSProperties}>Private tour</span>
+              <span className="rh-line block" style={{ '--i': 1 } as React.CSSProperties}>packages from Delhi,</span>
+              <span className="rh-line block" style={{ '--i': 2 } as React.CSSProperties}>with your own driver</span>
             </h1>
             <p className="rh-line mt-6 max-w-xl text-lg leading-relaxed text-white/85" style={{ '--i': 3 } as React.CSSProperties}>
               The Golden Triangle, the Taj Mahal in a day, Rajasthan, Char Dham and the Himalayas. One car and driver for

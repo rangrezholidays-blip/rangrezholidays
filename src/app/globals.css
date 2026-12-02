@@ -43,7 +43,7 @@
 @keyframes rh-settle { from { transform: scale(1.07); } to { transform: scale(1); } }
 @keyframes rh-card { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 
-.rh-line { display: block; animation: rh-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 110ms + 80ms); }
+.rh-line { animation: rh-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 110ms + 80ms); }
 .rh-photo { animation: rh-settle 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .rh-card { animation: rh-card 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both; }
 

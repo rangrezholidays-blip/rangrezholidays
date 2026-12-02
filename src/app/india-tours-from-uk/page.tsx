@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CheckCircle2, Clock, Plane, ShieldCheck, Car, MessageCircle } from 'lucide-react';
-import { EnquiryCtas } from '@/components/EnquiryCtas';
+import { Plus } from 'lucide-react';
+import { LeadForm } from '@/components/LeadForm';
+import { TOUR_PACKAGES } from '@/data/toursData';
 import { SITE_URL } from '@/data/seoData';
 import { buildMetadata } from '@/lib/metadata';
 
@@ -9,13 +10,14 @@ const PATH = '/india-tours-from-uk';
 const TITLE = 'India Tours from the UK 2027 | Private Tours | Rangrez';
 const DESCRIPTION =
   'Private India tours for UK travellers: Golden Triangle, Rajasthan, Taj Mahal and Himalayas from Delhi. Airport pickup, own drivers, UK-friendly planning. Enquire now.';
+const HERO_IMAGE = 'https://images.unsplash.com/photo-1564507592333-c60657eea523?q=80&w=1600&auto=format&fit=crop';
 
 export const metadata: Metadata = buildMetadata({
   title: TITLE,
   description: DESCRIPTION,
   path: PATH,
   ogLocale: 'en_GB',
-  image: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?q=80&w=1600&auto=format&fit=crop',
+  image: HERO_IMAGE,
 });
 
 const TOURS = [
@@ -57,12 +59,28 @@ const TOURS = [
   },
 ];
 
+const QUICK_FACTS = [
+  { title: 'Flight', text: 'London–Delhi direct, about 8–9 hours' },
+  { title: 'Time difference', text: '+5h30 (GMT) / +4h30 (BST)' },
+  { title: 'Visa', text: 'Indian e-Visa for British passports' },
+  { title: 'Getting around', text: 'Private car with your own driver' },
+];
+
 const WHEN = [
   ['October half-term', 'Excellent', 'Monsoon is over, Rajasthan and Agra are warm and green, Diwali sometimes falls in this period.'],
   ['Christmas & New Year', 'Excellent (busy)', 'Sunny 20°C days in Rajasthan. Book early: hotels fill up. 1 January 2027 is a Friday, when the Taj Mahal is closed.'],
   ['February half-term', 'Excellent', 'Clear skies, fewer crowds than December, ideal Taj Mahal light.'],
   ['Easter holidays', 'Good', 'Warming up in the plains; Himalayan hill stations start their season.'],
   ['Summer holidays (Jul–Aug)', 'Hills only', 'Monsoon in the plains. Better for Spiti and the Valley of Flowers; avoid Rajasthan heat and rain.'],
+];
+
+const WHY = [
+  'Free Delhi airport pickup with any multi-day tour, with a name board at arrivals',
+  'Our own cars and drivers, so the same driver stays with you for the whole trip',
+  'Hotel tie-ups across Delhi, Agra, Rajasthan, Uttarakhand and Himachal',
+  'Government-licensed English-speaking guides at the Taj Mahal and major forts',
+  'Plans built around your dates, pace and hotel standard, not a fixed group departure',
+  'Quick replies on WhatsApp, timed to suit UK mornings and evenings',
 ];
 
 const FAQS = [
@@ -103,6 +121,11 @@ const GUIDES = [
   ['/blog/private-car-with-driver-india', 'Private car with driver in India'],
 ];
 
+const SOURCE = 'UK landing page';
+const line = (i: number) => ({ '--i': i }) as React.CSSProperties;
+const textLink = 'font-semibold text-[#4A0E35] underline decoration-[#E3D2D9] underline-offset-4 hover:decoration-[#4A0E35]';
+const tourImage = (href: string) => TOUR_PACKAGES.find((t) => `/tour/${t.id}` === href)?.heroImage.replace(/w=\d+/, 'w=240');
+
 export default function Page() {
   const ld = {
     '@context': 'https://schema.org',
@@ -142,145 +165,189 @@ export default function Page() {
   return (
     <div className="bg-[#FAF7F5]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <section className="bg-gradient-to-br from-[#24061A] to-[#4A0E35] text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-20">
-          <nav aria-label="Breadcrumb" className="text-sm text-white/70 mb-4">
-            <Link href="/" className="hover:underline">Home</Link> / <span>India Tours from the UK</span>
-          </nav>
-          <div className="inline-flex items-center gap-2 bg-white/10 rounded-full px-3 py-1 text-xs font-bold text-[#FFA000] mb-4">
-            <Plane className="w-4 h-4" /> For travellers from the United Kingdom
+
+      {/* Hero: the headline and the enquiry form share the first screen */}
+      <section className="relative isolate overflow-hidden bg-[#24061A]">
+        <img
+          src={HERO_IMAGE.replace('w=1600', 'w=2000')}
+          alt="The Taj Mahal and its reflecting pool in Agra"
+          fetchPriority="high"
+          className="rh-photo absolute inset-0 -z-10 h-full w-full object-cover object-[60%_center]"
+        />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(36,6,26,0.94)_0%,rgba(74,14,53,0.84)_45%,rgba(74,14,53,0.3)_100%)]" />
+
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-14 pt-10 sm:px-6 md:pt-14 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8 lg:pb-20">
+          <div className="min-w-0 text-white">
+            <nav aria-label="Breadcrumb" className="text-sm text-white/70">
+              <Link href="/" className="hover:text-white hover:underline">Home</Link> / <span>India Tours from the UK</span>
+            </nav>
+            <h1 className="mt-6 font-serif text-4xl font-semibold leading-[1.05] md:text-5xl lg:text-6xl">
+              <span className="rh-line block" style={line(0)}>Private India Tours</span>{' '}
+              <span className="rh-line block" style={line(1)}>from the UK</span>
+            </h1>
+            <p className="rh-line mt-6 max-w-xl text-lg leading-relaxed text-white/85" style={line(2)}>
+              Fly into Delhi and we take care of the rest: airport pickup, your own car and driver, hand-picked hotels and
+              licensed guides for the Taj Mahal, the Golden Triangle, Rajasthan and the Himalayas. Planned around UK
+              school holidays and your dates, with a personal quote on WhatsApp.
+            </p>
+            <dl className="rh-line mt-7 grid max-w-xl gap-x-8 gap-y-4 sm:grid-cols-2" style={line(3)}>
+              {QUICK_FACTS.map((f) => (
+                <div key={f.title} className="border-t border-white/20 pt-3">
+                  <dt className="text-sm text-white/65">{f.title}</dt>
+                  <dd className="mt-0.5 font-semibold text-white">{f.text}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <h1 className="font-serif text-4xl md:text-5xl font-bold max-w-3xl leading-tight">
-            Private India Tours from the UK
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg text-white/90 leading-relaxed">
-            Fly into Delhi and we take care of the rest: airport pickup, your own car and driver, hand-picked hotels and
-            licensed guides for the Taj Mahal, the Golden Triangle, Rajasthan and the Himalayas. Planned around UK
-            school holidays and your dates, with a personal quote on WhatsApp.
-          </p>
-          <EnquiryCtas topic="India tour from the UK" className="mt-6" />
+
+          <LeadForm
+            source={SOURCE}
+            note="Tell us your UK holiday dates. We send a day-by-day plan and quote on WhatsApp, usually the same day."
+            className="rh-card"
+          />
         </div>
       </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-10">
-        <section className="bg-white rounded-3xl border border-[#EADBDF] p-6 md:p-8">
-          <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#4A0E35]">Planning India from the UK: the short answer</h2>
-          <p className="mt-3 text-[#5C4452] leading-relaxed">
-            Most UK travellers fly direct from London to Delhi (about 8–9 hours), apply for the Indian e-Visa online
-            before they go, and travel between <strong>October and March</strong>, when North India is dry and sunny. A
-            first trip is usually the <Link href="/tour/golden-triangle-classic" className="font-bold text-[#F05A28] hover:underline">Golden Triangle</Link>{' '}
-            (Delhi, Agra, Jaipur) in about a week, or the Golden Triangle plus Rajasthan or Rishikesh in{' '}
-            <Link href="/blog/india-itinerary-2-weeks" className="font-bold text-[#F05A28] hover:underline">two weeks</Link>.
-          </p>
-          <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[
-              { icon: Plane, title: 'Flight', text: 'London–Delhi direct, about 8–9 hours' },
-              { icon: Clock, title: 'Time difference', text: '+5h30 (GMT) / +4h30 (BST)' },
-              { icon: ShieldCheck, title: 'Visa', text: 'Indian e-Visa for British passports' },
-              { icon: Car, title: 'Getting around', text: 'Private car with your own driver' },
-            ].map((f) => (
-              <div key={f.title} className="rounded-2xl bg-[#FFF5EE] p-4">
-                <f.icon className="w-5 h-5 text-[#F05A28]" />
-                <p className="mt-2 font-bold text-[#4A0E35]">{f.title}</p>
-                <p className="text-sm text-[#5C4452]">{f.text}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+      {/* The short answer, written to be quoted */}
+      <section aria-labelledby="short-h" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <h2 id="short-h" className="max-w-3xl font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+          Planning India from the UK: the short answer
+        </h2>
+        <p className="mt-6 max-w-[68ch] text-lg leading-relaxed text-[#5C4452]">
+          Most UK travellers fly direct from London to Delhi (about 8–9 hours), apply for the Indian e-Visa online
+          before they go, and travel between <strong className="font-semibold text-[#24131E]">October and March</strong>, when North
+          India is dry and sunny. A first trip is usually the{' '}
+          <Link href="/tour/golden-triangle-classic" className={textLink}>Golden Triangle</Link> (Delhi, Agra, Jaipur) in
+          about a week, or the Golden Triangle plus Rajasthan or Rishikesh in{' '}
+          <Link href="/blog/india-itinerary-2-weeks" className={textLink}>two weeks</Link>.
+        </p>
+      </section>
 
-        <section>
-          <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#4A0E35] mb-4">Popular tours with UK travellers</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {TOURS.map((t) => (
-              <Link
-                key={t.href}
-                href={t.href}
-                className="bg-white rounded-3xl border border-[#EADBDF] p-6 hover:shadow-md transition-shadow flex flex-col"
-              >
-                <span className="text-xs font-bold text-[#735467]">{t.days}</span>
-                <h3 className="mt-1 font-serif text-xl font-bold text-[#4A0E35]">{t.name}</h3>
-                <p className="mt-2 text-sm text-[#5C4452] leading-relaxed">{t.text}</p>
-                <span className="mt-auto pt-4 text-sm font-bold text-[#F05A28]">See itinerary →</span>
-              </Link>
-            ))}
-          </div>
-        </section>
+      {/* Tours, as rows with a thumbnail */}
+      <section aria-labelledby="tours-h" className="border-y border-[#EADBDF] bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+          <h2 id="tours-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+            Popular tours with UK travellers
+          </h2>
+          <ul className="mt-10 grid gap-x-12 md:grid-cols-2">
+            {TOURS.map((t) => {
+              const thumb = tourImage(t.href);
+              return (
+                <li key={t.href} className="border-b border-[#EADBDF]">
+                  <Link href={t.href} className="group -mx-3 flex items-start gap-4 rounded-xl px-3 py-4 transition-colors hover:bg-[#FAF7F5]">
+                    {thumb && <img src={thumb} alt="" loading="lazy" className="h-20 w-24 shrink-0 rounded-lg object-cover" />}
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                        <span className="font-serif text-xl font-semibold text-[#4A0E35] group-hover:text-[#A53A0C]">{t.name}</span>
+                        <span className="whitespace-nowrap text-sm text-[#735467]">{t.days}</span>
+                      </span>
+                      <span className="mt-1 block text-[15px] leading-relaxed text-[#5C4452]">{t.text}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
 
-        <section className="bg-white rounded-3xl border border-[#EADBDF] p-6 md:p-8">
-          <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#4A0E35]">When to go: India around UK holidays</h2>
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead>
-                <tr className="border-b border-[#EADBDF] text-[#4A0E35]">
-                  <th scope="col" className="py-2 pr-4">UK holiday</th>
-                  <th scope="col" className="py-2 pr-4">North India</th>
-                  <th scope="col" className="py-2">Why</th>
+      {/* When to go */}
+      <section aria-labelledby="when-h" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <h2 id="when-h" className="max-w-3xl font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+          When to go: India around UK holidays
+        </h2>
+        <div className="mt-10 overflow-x-auto">
+          <table className="w-full min-w-[560px] text-left text-[15px]">
+            <caption className="sr-only">North India conditions during UK school holidays</caption>
+            <thead>
+              <tr className="border-b border-[#E3D2D9] text-sm text-[#735467]">
+                <th scope="col" className="py-3 pr-4 font-medium">UK holiday</th>
+                <th scope="col" className="py-3 pr-4 font-medium">North India</th>
+                <th scope="col" className="py-3 font-medium">Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              {WHEN.map(([h, r, w]) => (
+                <tr key={h} className="border-b border-[#F0E4E9] align-top text-[#5C4452]">
+                  <th scope="row" className="py-3.5 pr-4 font-semibold text-[#4A0E35]">{h}</th>
+                  <td className="whitespace-nowrap py-3.5 pr-4">{r}</td>
+                  <td className="max-w-[60ch] py-3.5 leading-relaxed">{w}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {WHEN.map(([h, r, w]) => (
-                  <tr key={h} className="border-b border-[#F0E6EC] text-[#5C4452] align-top">
-                    <td className="py-2 pr-4 font-bold">{h}</td>
-                    <td className="py-2 pr-4">{r}</td>
-                    <td className="py-2">{w}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-3 text-sm text-[#5C4452]">
-            More detail in our <Link href="/blog/best-time-to-visit-india" className="font-bold text-[#F05A28] hover:underline">best time to visit India 2027</Link> guide.
-          </p>
-        </section>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-6 text-[15px] text-[#5C4452]">
+          More detail in our <Link href="/blog/best-time-to-visit-india" className={textLink}>best time to visit India 2027</Link> guide.
+        </p>
+      </section>
 
-        <section className="bg-white rounded-3xl border border-[#EADBDF] p-6 md:p-8">
-          <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#4A0E35]">Why book a private tour with a Delhi-based team</h2>
-          <ul className="mt-4 grid md:grid-cols-2 gap-3">
-            {[
-              'Free Delhi airport pickup with any multi-day tour, with a name board at arrivals',
-              'Our own cars and drivers, so the same driver stays with you for the whole trip',
-              'Hotel tie-ups across Delhi, Agra, Rajasthan, Uttarakhand and Himachal',
-              'Government-licensed English-speaking guides at the Taj Mahal and major forts',
-              'Plans built around your dates, pace and hotel standard, not a fixed group departure',
-              'Quick replies on WhatsApp, timed to suit UK mornings and evenings',
-            ].map((t) => (
-              <li key={t} className="flex gap-2 text-[#5C4452]">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" /> {t}
+      {/* Why us */}
+      <section aria-labelledby="why-h" className="border-y border-[#EADBDF] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-8">
+          <div>
+            <h2 id="why-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+              Why book a private tour with a Delhi-based team
+            </h2>
+            <p className="mt-6 text-[15px] leading-relaxed text-[#5C4452]">
+              See all <Link href="/offers" className={textLink}>current offers</Link>, including early-bird savings, group
+              and family deals and honeymoon add-ons.
+            </p>
+          </div>
+          <ul className="divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
+            {WHY.map((t) => (
+              <li key={t} className="flex items-start gap-3 py-4 leading-relaxed text-[#5C4452]">
+                <span aria-hidden="true" className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#A53A0C]" />
+                {t}
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-sm text-[#5C4452]">
-            See all <Link href="/offers" className="font-bold text-[#F05A28] hover:underline">current offers</Link>, including
-            early-bird savings, group and family deals and honeymoon add-ons.
-          </p>
-          <EnquiryCtas topic="India tour from the UK" variant="light" className="mt-6" />
-        </section>
+        </div>
+      </section>
 
-        <section className="bg-white rounded-3xl border border-[#EADBDF] p-6 md:p-8">
-          <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#4A0E35] mb-4">Questions from UK travellers</h2>
-          <div className="divide-y divide-[#F0E6EC]">
-            {FAQS.map((f) => (
-              <details key={f.q} className="py-3">
-                <summary className="cursor-pointer font-bold text-[#4A0E35]">{f.q}</summary>
-                <p className="mt-2 text-[#5C4452] leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section>
-          <h2 className="font-serif text-2xl font-bold text-[#4A0E35] mb-3 flex items-center gap-2">
-            <MessageCircle className="w-5 h-5 text-[#F05A28]" /> Guides for planning your trip
+      {/* FAQ, mirrored in the FAQPage JSON-LD */}
+      <section aria-labelledby="faq-h" className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16 lg:px-8">
+        <div>
+          <h2 id="faq-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+            Questions from UK travellers
           </h2>
-          <ul className="grid sm:grid-cols-2 gap-2">
+          <h2 className="mt-10 font-serif text-2xl font-semibold text-[#4A0E35]">Guides for planning your trip</h2>
+          <ul className="mt-3 space-y-2 text-[15px]">
             {GUIDES.map(([href, label]) => (
               <li key={href}>
-                <a href={href} className="text-[#F05A28] font-bold hover:underline">{label}</a>
+                <Link href={href} className={textLink}>{label}</Link>
               </li>
             ))}
           </ul>
-        </section>
-      </div>
+        </div>
+        <div className="divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
+          {FAQS.map((f, i) => (
+            <details key={f.q} className="rh-faq group" open={i === 0}>
+              <summary className="flex cursor-pointer items-start justify-between gap-6 py-5 font-serif text-xl font-semibold text-[#4A0E35]">
+                {f.q}
+                <Plus className="rh-plus mt-1 h-5 w-5 shrink-0 text-[#A53A0C]" aria-hidden="true" />
+              </summary>
+              <p className="max-w-[68ch] pb-6 leading-relaxed text-[#4E3143]">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* Closing request on the plum band */}
+      <section aria-labelledby="plan-h" className="bg-[#4A0E35]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8">
+          <div className="text-white">
+            <h2 id="plan-h" className="font-serif text-3xl font-semibold leading-tight md:text-5xl">
+              Send your UK holiday dates. We will plan the rest.
+            </h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/80">
+              A day-by-day plan, the hotels, the car and the guides, sent to your WhatsApp. No payment is needed to get a
+              plan, and nothing is booked until you say yes.
+            </p>
+          </div>
+          <LeadForm source={SOURCE} title="Send your trip request" />
+        </div>
+      </section>
     </div>
   );
 }

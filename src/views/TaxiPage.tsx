@@ -1,259 +1,262 @@
-'use client';
-
-import React, { useState } from 'react';
-import {
-  Car,
-  Users,
-  Briefcase,
-  Fuel,
-  CheckCircle2,
-  ShieldCheck,
-  Phone,
-  Sparkles,
-  MapPin,
-  Calendar,
-  MessageSquare,
-  Award,
-  Navigation,
-} from 'lucide-react';
-import { TAXI_FLEET } from '../data/taxiData';
-import { TaxiVehicle } from '../types';
 import Link from 'next/link';
-import { useApp } from '../lib/app-context';
+import { Plus } from 'lucide-react';
+import { LeadForm } from '../components/LeadForm';
+import { TAXI_FLEET } from '../data/taxiData';
 import { TAXI_ROUTES } from '../data/taxiRoutesData';
 
-export const TaxiPage: React.FC = () => {
-  const { onBookTaxi, onOpenBooking } = useApp();
-  const [activeCategory, setActiveCategory] = useState<'all' | 'suv' | 'sedan' | 'van' | 'luxury'>('all');
+const thumb = (url: string) => url.replace(/w=\d+/, 'w=320');
+const agra = TAXI_ROUTES.find((r) => r.id === 'delhi-to-agra');
 
-  const filteredFleet =
-    activeCategory === 'all'
-      ? TAXI_FLEET
-      : TAXI_FLEET.filter((v) => v.category === activeCategory);
+const HERO_POINTS = [
+  'Private car and driver, never shared',
+  'One way, round trip or multi-day',
+  'Pickup in Delhi NCR or at Delhi Airport',
+  'Tolls, parking and state taxes shown in the quote',
+];
 
+/** Answer-first FAQ, mirrored in the FAQPage JSON-LD below. Every answer restates facts from the taxi data files. */
+const TAXI_FAQ: { q: string; a: string }[] = [
+  {
+    q: 'Can I book only a taxi from Delhi, without a tour?',
+    a: 'Yes. We run outstation cabs with a driver from Delhi to Agra, Jaipur, Haridwar, Rishikesh, Shimla, Manali, Nainital and more, plus Delhi airport transfers and Tempo Travellers for groups.',
+  },
+  {
+    q: 'Which cars can I book for an outstation cab from Delhi?',
+    a: 'A sedan (Dzire, Etios or Amaze) for up to 4 passengers, a Toyota Innova Crysta or Hycross for 6 to 7, a Force Urbania for 10 to 13, a Tempo Traveller in 12, 17 or 26 seat layouts, and a Mercedes-Benz E-Class or BMW 5 Series for 3 to 4 passengers.',
+  },
+  {
+    q: 'Do you offer one-way taxis as well as round trips?',
+    a: 'Yes. You can book a one-way drop, a same-day return, or a multi-day trip where the same driver stays with you. Each route page lists the trip options for that route.',
+  },
+  {
+    q: 'Where can the driver pick me up?',
+    a: 'Anywhere in Delhi, Noida, Gurugram, Ghaziabad or Faridabad, from your hotel or home, or at Delhi Airport.',
+  },
+  {
+    q: 'Why are there no fixed taxi fares on the website?',
+    a: 'The cost changes with the trip: the car, the number of days, the total distance, tolls, state entry taxes, hill driving and driver night halts. Send your dates and pickup point and we reply with a quote that lists what is included.',
+  },
+  ...(agra
+    ? [
+        {
+          q: 'How far is Agra from Delhi by taxi?',
+          a: agra.answerSummary,
+        },
+      ]
+    : []),
+];
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: TAXI_FAQ.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+export function TaxiPage() {
   return (
-    <div className="bg-[#FAF7F5] min-h-screen">
+    <div className="bg-[#FAF7F5]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
 
-      {/* Hero Header */}
-      <section className="relative bg-[#26071B] text-white py-16 sm:py-24 overflow-hidden">
-        <div className="absolute inset-0 z-0 opacity-40">
-          <img
-            src="https://images.unsplash.com/photo-1549399542-7e3f8b79c341?q=80&w=2000&auto=format&fit=crop"
-            alt="Luxury Chauffeur Fleet"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#26071B] via-[#26071B]/85 to-transparent" />
-        </div>
+      {/* Hero: headline and enquiry form on the first screen */}
+      <section className="relative isolate overflow-hidden bg-[#24061A]">
+        <img
+          src="https://images.unsplash.com/photo-1549399542-7e3f8b79c341?q=80&w=2000&auto=format&fit=crop"
+          alt="A private SUV of the kind used for outstation taxi trips from Delhi"
+          fetchPriority="high"
+          className="rh-photo absolute inset-0 -z-10 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(36,6,26,0.95)_0%,rgba(74,14,53,0.85)_45%,rgba(74,14,53,0.35)_100%)]" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFA000]/20 text-[#FFA000] border border-[#FFA000]/30 text-xs font-bold tracking-wide uppercase mb-3">
-              <Car className="w-3.5 h-3.5" />
-              <span>Chauffeur & Intercity Mobility Solutions</span>
-            </div>
-            <h1 className="font-serif text-3xl sm:text-5xl font-extrabold text-white leading-tight">
-              Taxi Service in Delhi & Outstation Cabs
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-14 pt-12 sm:px-6 md:pt-16 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8 lg:pb-20 lg:pt-20">
+          <div className="min-w-0 text-white">
+            <h1 className="font-serif text-4xl font-semibold leading-[1.05] md:text-5xl lg:text-6xl">
+              <span className="rh-line block" style={{ '--i': 0 } as React.CSSProperties}>Taxi service from Delhi</span>
+              <span className="rh-line block" style={{ '--i': 1 } as React.CSSProperties}>and outstation cabs</span>
+              <span className="rh-line block" style={{ '--i': 2 } as React.CSSProperties}>with your own driver</span>
             </h1>
-            <p className="mt-4 text-sm sm:text-base text-white/85 leading-relaxed">
-              Experience serene road journeys across Delhi, Agra, Rajasthan, Uttarakhand, and Himachal Pradesh. Our sanitized fleet of executive sedans, Toyota Innova Crysta, Force Urbania VIP coaches, and Mercedes luxury cars are captained by courteous, route-seasoned chauffeurs.
+            <p className="rh-line mt-6 max-w-xl text-lg leading-relaxed text-white/85" style={{ '--i': 3 } as React.CSSProperties}>
+              Taxi service in Delhi for airport transfers and local trips, and outstation cabs to Agra, Jaipur, Haridwar,
+              Rishikesh, Shimla, Manali and the rest of North India. Choose a sedan, a Toyota Innova Crysta, a Force
+              Urbania or a 12 to 26 seat Tempo Traveller.
             </p>
-
-            <div className="mt-8 flex flex-wrap gap-4">
-              <button
-                onClick={onOpenBooking}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#F05A28] to-[#FFA000] text-[#24061A] text-xs font-bold shadow-lg hover:brightness-110 transition-all cursor-pointer"
-              >
-                <Calendar className="w-4 h-4" />
-                <span>Reserve a Chauffeur Taxi</span>
-              </button>
-
-              <a
-                href="https://wa.me/918527221039?text=Namaste%20Rangrez%20Holidays%2C%20I%20need%20a%20chauffeur%20taxi%20quote."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition-colors cursor-pointer"
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span>Instant WhatsApp Quote</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Trust Highlights */}
-      <section className="bg-white border-b border-[#EADBDF] py-6">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-          <div className="p-3">
-            <ShieldCheck className="w-6 h-6 text-emerald-600 mx-auto mb-2" />
-            <h4 className="text-xs font-bold text-[#4A0E35]">Police Verified Chauffeurs</h4>
-            <p className="text-[11px] text-[#735467] mt-0.5">Uniformed & English/Hindi speaking</p>
-          </div>
-          <div className="p-3">
-            <Navigation className="w-6 h-6 text-[#F05A28] mx-auto mb-2" />
-            <h4 className="text-xs font-bold text-[#4A0E35]">All India Tourist Permits</h4>
-            <p className="text-[11px] text-[#735467] mt-0.5">Seamless toll, border & tax compliance</p>
-          </div>
-          <div className="p-3">
-            <Fuel className="w-6 h-6 text-[#FFA000] mx-auto mb-2" />
-            <h4 className="text-xs font-bold text-[#4A0E35]">No Hidden Toll or Surcharges</h4>
-            <p className="text-[11px] text-[#735467] mt-0.5">Transparent commercial invoicing</p>
-          </div>
-          <div className="p-3">
-            <Award className="w-6 h-6 text-[#4A0E35] mx-auto mb-2" />
-            <h4 className="text-xs font-bold text-[#4A0E35]">100% Sanitized Company Fleet</h4>
-            <p className="text-[11px] text-[#735467] mt-0.5">Complimentary bottled water & napkins</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Fleet Filter Tabs */}
-      <section className="sticky top-20 z-30 bg-white/95 backdrop-blur-md border-b border-[#EADBDF] shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
-          <div className="flex items-center gap-2">
-            {[
-              { id: 'all', label: 'All Fleet Models' },
-              { id: 'suv', label: 'Innova Crysta / SUVs' },
-              { id: 'sedan', label: 'Executive Sedans' },
-              { id: 'van', label: 'Urbania & Maharaja Tempo' },
-              { id: 'luxury', label: 'VIP Mercedes & Audi' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveCategory(tab.id as any)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                  activeCategory === tab.id
-                    ? 'bg-[#4A0E35] text-white shadow-sm'
-                    : 'text-[#735467] hover:text-[#4A0E35] hover:bg-[#FAF4F8]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <span className="text-xs text-[#735467] hidden md:block shrink-0">
-            Showing {filteredFleet.length} models
-          </span>
-        </div>
-      </section>
-
-      {/* Fleet Catalog Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredFleet.map((cab) => (
-            <div
-              key={cab.id}
-              className="bg-white rounded-3xl overflow-hidden border border-[#EADBDF] shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
+            <ul
+              className="rh-line mt-7 grid max-w-xl gap-x-8 gap-y-2 text-[15px] text-white/90 sm:grid-cols-2"
+              style={{ '--i': 4 } as React.CSSProperties}
             >
-              <div>
-                {/* Image */}
-                <div className="relative h-60 w-full overflow-hidden bg-black/5">
-                  <img
-                    src={cab.image}
-                    alt={cab.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+              {HERO_POINTS.map((t) => (
+                <li key={t} className="flex items-start gap-2.5">
+                  <span aria-hidden="true" className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#FFA000]" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
 
-                  <span className="absolute top-3 left-3 bg-[#4A0E35] text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
-                    {cab.category.toUpperCase()}
-                  </span>
-
-                  <div className="absolute bottom-3 left-4 right-4 text-white">
-                    <h3 className="font-serif text-xl font-bold">{cab.name}</h3>
-                    <p className="text-xs text-white/80">{cab.tagline}</p>
-                  </div>
-                </div>
-
-                {/* Specs */}
-                <div className="p-6 space-y-4">
-                  <div className="grid grid-cols-2 gap-2 bg-[#FAF4F8] p-3 rounded-2xl border border-[#F0E6EC] text-xs">
-                    <div className="flex items-center gap-2 text-[#4A0E35]">
-                      <Users className="w-4 h-4 text-[#F05A28]" />
-                      <span className="font-semibold">{cab.capacity}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-[#4A0E35]">
-                      <Briefcase className="w-4 h-4 text-[#FFA000]" />
-                      <span className="font-semibold">{cab.luggage}</span>
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-[#523348] leading-relaxed">
-                    {cab.tagline}
-                  </p>
-
-                  {/* Amenities */}
-                  <div>
-                    <div className="text-[11px] font-bold text-[#4A0E35] uppercase tracking-wider mb-2">
-                      Included Amenities:
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {cab.features.map((feat, idx) => (
-                        <span
-                          key={idx}
-                          className="px-2.5 py-1 rounded-lg bg-[#FAF4F8] border border-[#F0E6EC] text-[11px] text-[#523348]"
-                        >
-                          {feat}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="pt-2 text-xs text-emerald-800 font-semibold flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Ideal For: {cab.idealFor}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Action */}
-              <div className="p-6 pt-0">
-                <button
-                  type="button"
-                  onClick={() => onBookTaxi(cab)}
-                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#4A0E35] to-[#F05A28] hover:from-[#3B0827] hover:to-[#D84315] text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Car className="w-4 h-4" />
-                  <span>Book {cab.name}</span>
-                </button>
-              </div>
-            </div>
-          ))}
+          <LeadForm
+            source="Taxi page hero form"
+            trip="Taxi with driver only"
+            title="Get a taxi quote"
+            note="Tell us your date, pickup point and how many are travelling. We reply on WhatsApp with car options and a quote."
+            className="rh-card"
+          />
         </div>
       </section>
 
-      {/* Popular outstation routes (links to each route landing page) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EADBDF] shadow-md">
-          <h2 className="font-serif text-2xl font-bold text-[#4A0E35]">Popular Outstation Taxi Routes from Delhi</h2>
-          <p className="mt-2 text-sm text-[#735467]">
-            One-way, round-trip and multi-day cabs with a driver. Open a route for distance, drive time, stops and sights.
-          </p>
-          <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {TAXI_ROUTES.map((r) => (
-              <li key={r.id}>
-                <Link
-                  href={`/taxi/${r.id}`}
-                  className="flex items-center justify-between gap-3 min-h-[48px] px-4 py-3 rounded-2xl bg-[#FAF4F8] border border-[#F0E6EC] hover:border-[#F05A28] text-sm font-semibold text-[#4A0E35]"
+      {/* Fleet: seats and luggage side by side, no prices */}
+      <section aria-labelledby="fleet-h" className="bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+          <div className="max-w-2xl">
+            <h2 id="fleet-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+              Cars and seats: which taxi fits your group
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-[#5C4452]">
+              Every car is air-conditioned and comes with a driver. Pick by the number of people and the bags you carry;
+              we can suggest the right one when you send your dates.
+            </p>
+          </div>
+
+          <div className="mt-10 border-t border-[#E3D2D9]">
+            <div
+              aria-hidden="true"
+              className="hidden gap-6 border-b border-[#E3D2D9] py-3 text-sm font-medium text-[#735467] md:grid md:grid-cols-[minmax(0,4fr)_minmax(0,2fr)_minmax(0,3fr)_minmax(0,3fr)]"
+            >
+              <span>Car</span>
+              <span>Seats</span>
+              <span>Luggage</span>
+              <span>Best for</span>
+            </div>
+            <ul>
+              {TAXI_FLEET.map((cab) => (
+                <li
+                  key={cab.id}
+                  className="grid gap-4 border-b border-[#F0E4E9] py-5 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:items-center md:gap-6"
                 >
-                  <span>{r.from} to {r.to} Taxi</span>
-                  <span className="text-xs font-normal text-[#735467]">{r.distanceKm}</span>
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link
-                href="/tempo-traveller-on-rent-delhi"
-                className="flex items-center justify-between gap-3 min-h-[48px] px-4 py-3 rounded-2xl bg-[#FFF5EE] border border-[#F05A28]/30 hover:border-[#F05A28] text-sm font-semibold text-[#4A0E35]"
-              >
-                <span>Tempo Traveller on Rent in Delhi</span>
-                <span className="text-xs font-normal text-[#735467]">12–26 seats</span>
+                  <div className="flex min-w-0 items-center gap-4">
+                    <img src={thumb(cab.image)} alt={cab.name} loading="lazy" className="h-16 w-24 shrink-0 rounded-lg object-cover" />
+                    <div className="min-w-0">
+                      <h3 className="font-serif text-xl font-semibold leading-snug text-[#4A0E35]">{cab.name}</h3>
+                      {cab.id === 'tempo-traveller' && (
+                        <Link
+                          href="/tempo-traveller-on-rent-delhi"
+                          className="mt-1 inline-block text-sm font-semibold text-[#A53A0C] hover:underline"
+                        >
+                          Tempo Traveller on rent in Delhi
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                  <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[15px] md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,3fr)] md:gap-6">
+                    <dt className="text-[#735467] md:sr-only">Seats</dt>
+                    <dd className="font-semibold text-[#24131E] md:col-start-1 md:row-start-1">{cab.capacity}</dd>
+                    <dt className="text-[#735467] md:sr-only">Luggage</dt>
+                    <dd className="text-[#5C4452] md:col-start-2 md:row-start-1">{cab.luggage}</dd>
+                    <dt className="text-[#735467] md:sr-only">Best for</dt>
+                    <dd className="text-[#5C4452] md:col-start-3 md:row-start-1">{cab.idealFor}</dd>
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Routes: every route page, with distance and drive time */}
+      <section aria-labelledby="routes-h" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+          <div>
+            <h2 id="routes-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+              Popular outstation taxi routes from Delhi
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-[#5C4452]">
+              One-way, round-trip and multi-day cabs with a driver. Open a route for the stops on the way, what to see
+              when you arrive, and the best time to go.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-semibold">
+              <Link href="/tempo-traveller-on-rent-delhi" className="whitespace-nowrap text-[#A53A0C] hover:underline">
+                Tempo Traveller on rent in Delhi
               </Link>
-            </li>
-          </ul>
+              <Link href="/offers/free-delhi-airport-pickup" className="whitespace-nowrap text-[#A53A0C] hover:underline">
+                Delhi airport pickup
+              </Link>
+            </div>
+          </div>
+
+          <table className="w-full text-left text-[15px]">
+            <caption className="pb-3 text-left text-sm text-[#735467]">
+              Approximate road distance and drive time from Delhi
+            </caption>
+            <thead>
+              <tr className="border-b border-[#E3D2D9] text-sm text-[#735467]">
+                <th scope="col" className="py-3 pr-4 font-medium">Route</th>
+                <th scope="col" className="py-3 pr-4 font-medium">Distance</th>
+                <th scope="col" className="py-3 font-medium">Drive time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TAXI_ROUTES.map((r) => (
+                <tr key={r.id} className="border-b border-[#F0E4E9] align-top">
+                  <th scope="row" className="py-3.5 pr-4 font-semibold">
+                    <Link href={`/taxi/${r.id}`} className="text-[#4A0E35] hover:text-[#A53A0C] hover:underline">
+                      {r.from} to {r.to} taxi
+                    </Link>
+                  </th>
+                  <td className="py-3.5 pr-4 text-[#5C4452]">{r.distanceKm.replace('≈ ', '')}</td>
+                  <td className="py-3.5 text-[#5C4452]">{r.driveTime}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* FAQ: mirrored in the FAQPage JSON-LD */}
+      <section aria-labelledby="faq-h" className="border-t border-[#EADBDF] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16 lg:px-8">
+          <div>
+            <h2 id="faq-h" className="font-serif text-3xl font-semibold leading-tight text-[#4A0E35] md:text-5xl">
+              Taxi questions before you book
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-[#5C4452]">
+              Anything else? Ask on{' '}
+              <a href="https://wa.me/918527221039" className="font-semibold text-[#0F7A4D] hover:underline">
+                WhatsApp
+              </a>
+              .
+            </p>
+          </div>
+          <div className="divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
+            {TAXI_FAQ.map((f, i) => (
+              <details key={f.q} className="rh-faq group" open={i === 0}>
+                <summary className="flex cursor-pointer items-start justify-between gap-6 py-5 font-serif text-xl font-semibold text-[#4A0E35]">
+                  {f.q}
+                  <Plus className="rh-plus mt-1 h-5 w-5 shrink-0 text-[#A53A0C]" aria-hidden="true" />
+                </summary>
+                <p className="max-w-[68ch] pb-6 leading-relaxed text-[#4E3143]">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Closing request on the plum band */}
+      <section aria-labelledby="book-h" className="bg-[#4A0E35]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8">
+          <div className="text-white">
+            <h2 id="book-h" className="font-serif text-3xl font-semibold leading-tight md:text-5xl">
+              Book a taxi from Delhi with a driver
+            </h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/80">
+              Send your date, pickup point and route. We reply with car options and a quote that explains tolls, state
+              taxes and driver allowance. Nothing is booked until you confirm.
+            </p>
+          </div>
+          <LeadForm source="Taxi page closing form" trip="Taxi with driver only" title="Send your taxi request" />
         </div>
       </section>
     </div>
   );
-};
+}
