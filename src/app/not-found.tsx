@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+// Own title for the 404. robots overrides the layout's index/follow (Next.js also adds its own noindex).
+export const metadata: Metadata = {
+  title: 'Page Not Found | Rangrez Holidays',
+  description: 'This page may have moved. Browse private tour packages and taxi service from Delhi, or enquire on WhatsApp.',
+  robots: { index: false, follow: true },
+};
 
 // Rendered with a real HTTP 404 status; Next.js adds <meta name="robots" content="noindex"> automatically.
 export default function NotFound() {

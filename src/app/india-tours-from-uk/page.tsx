@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { LeadForm } from '@/components/LeadForm';
 import { TOUR_PACKAGES } from '@/data/toursData';
-import { SITE_URL } from '@/data/seoData';
+import { SITE_URL, PAGE_KEYWORDS } from '@/data/seoData';
 import { buildMetadata } from '@/lib/metadata';
 
 const PATH = '/india-tours-from-uk';
@@ -18,6 +18,7 @@ export const metadata: Metadata = buildMetadata({
   path: PATH,
   ogLocale: 'en_GB',
   image: HERO_IMAGE,
+  keywords: PAGE_KEYWORDS.ukLanding,
 });
 
 const TOURS = [

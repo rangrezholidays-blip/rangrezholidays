@@ -19,6 +19,7 @@ How to enquire: WhatsApp or call +91 85272 21039 (https://wa.me/918527221039), o
 - [Group Tour Packages from Delhi](https://www.rangrezholidays.com/offers/group-tour-packages-from-delhi)
 - [Free Delhi Airport Pickup](https://www.rangrezholidays.com/offers/free-delhi-airport-pickup)
 - [Honeymoon Package Offer](https://www.rangrezholidays.com/offers/honeymoon-package-offer)
+- [Early Bird Tour Offer](https://www.rangrezholidays.com/offers/early-bird-tour-offer)
 - [Offers & Deals](https://www.rangrezholidays.com/offers): Free Delhi airport pickup with multi-day tours, early-bird savings, group and family deals, free honeymoon add-ons
 - [Contact / Enquire](https://www.rangrezholidays.com/contact): Request a custom itinerary and quote
 
@@ -26,6 +27,13 @@ How to enquire: WhatsApp or call +91 85272 21039 (https://wa.me/918527221039), o
 - [Deutsch: Indien Rundreise mit privatem Fahrer](https://www.rangrezholidays.com/de)
 - [Français : circuit Inde avec chauffeur privé](https://www.rangrezholidays.com/fr)
 - [Español: viaje a India con chófer privado](https://www.rangrezholidays.com/es)
+- Translated tour pages exist in each language at /de/tour/{id}, /fr/tour/{id} and /es/tour/{id} for: golden-triangle-classic, rajasthan-royal-heritage, same-day-agra-taj-mahal, same-day-delhi-heritage, haridwar-rishikesh-spiritual, himachal-shimla-manali-delight
+
+## Tours by Travel Style
+- [Family Tour Packages from Delhi](https://www.rangrezholidays.com/travel-style/family)
+- [Honeymoon Packages from Delhi](https://www.rangrezholidays.com/travel-style/honeymoon)
+- [Solo Travel Packages from Delhi](https://www.rangrezholidays.com/travel-style/solo)
+- [Corporate Tour Packages from Delhi](https://www.rangrezholidays.com/travel-style/corporate)
 
 ## Private Tour Packages
 - [Golden Triangle Tour 3 Days](https://www.rangrezholidays.com/tour/golden-triangle-tour-3-days): 2 nights / 3 days

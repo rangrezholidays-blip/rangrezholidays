@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { LOCALE_CONTENT } from '@/data/i18n';
-import { SITE_URL } from '@/data/seoData';
+import { SITE_URL, LOCALE_KEYWORDS } from '@/data/seoData';
 import { TOUR_PACKAGES } from '@/data/toursData';
 import { buildMetadata } from '@/lib/metadata';
 import {
@@ -37,6 +37,7 @@ export async function generateMetadata({
     image: TOUR_PACKAGES.find((x) => x.id === tourId)?.heroImage,
     languages: hreflangAlternates(`/tour/${tourId}`, SITE_URL),
     ogLocale: LOCALE_LABELS[locale].og,
+    keywords: LOCALE_KEYWORDS[locale].tours[tourId],
   });
 }
 

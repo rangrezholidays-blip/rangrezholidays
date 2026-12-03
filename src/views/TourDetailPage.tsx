@@ -7,8 +7,50 @@ import { Check, Expand, MessageCircle, Play, Plus, Share2, Volume2, VolumeX, X }
 import { TOUR_PACKAGES } from '../data/toursData';
 import { LeadForm } from '../components/LeadForm';
 import { useApp } from '../lib/app-context';
-import { SITE_URL } from '../data/seoData';
+import { SITE_URL, TOUR_SEO } from '../data/seoData';
 import { PHONE_DISPLAY, PHONE_TEL, whatsappLink } from '../lib/site';
+import { TourSectionNav } from '../components/tour/TourSectionNav';
+import { TourCard } from '../components/home/TourExplorer';
+import { Carousel } from '../components/home/Carousel';
+
+/** Travel guides that answer the questions people ask before booking each kind of tour. */
+const GUIDES_BY_CATEGORY: Record<string, { slug: string; title: string }[]> = {
+  'golden-triangle': [
+    { slug: 'golden-triangle-tour-itinerary', title: 'Golden Triangle tour: a 4 to 7 day itinerary' },
+    { slug: 'taj-mahal-tickets-timings', title: 'Taj Mahal tickets, timings and rules' },
+    { slug: 'things-to-do-in-jaipur', title: 'Best things to do in Jaipur' },
+  ],
+  'same-day': [
+    { slug: 'same-day-agra-taj-mahal-tour-from-delhi', title: 'Same-day Agra tour from Delhi' },
+    { slug: 'taj-mahal-sunrise-tour-from-delhi', title: 'Taj Mahal sunrise tour from Delhi' },
+    { slug: 'delhi-to-agra-by-gatimaan-express', title: 'Delhi to Agra by Gatimaan Express' },
+  ],
+  rajasthan: [
+    { slug: 'best-time-to-visit-rajasthan', title: 'Best time to visit Rajasthan' },
+    { slug: 'rajasthan-tour-packages', title: 'How to plan a Rajasthan trip' },
+    { slug: 'things-to-do-in-jaipur', title: 'Best things to do in Jaipur' },
+  ],
+  'char-dham': [
+    { slug: 'char-dham-yatra-registration-2027', title: 'Char Dham Yatra registration 2027' },
+    { slug: 'best-time-to-visit-kedarnath', title: 'Best time to visit Kedarnath' },
+    { slug: 'do-dham-yatra-kedarnath-badrinath', title: 'Do Dham Yatra: Kedarnath and Badrinath' },
+  ],
+  uttarakhand: [
+    { slug: 'rishikesh-travel-guide', title: 'Rishikesh travel guide' },
+    { slug: 'nainital-mussoorie-trip-from-delhi', title: 'Nainital or Mussoorie from Delhi' },
+    { slug: 'valley-of-flowers-trek', title: 'Valley of Flowers trek guide' },
+  ],
+  himachal: [
+    { slug: 'best-time-to-visit-manali', title: 'Best time to visit Manali' },
+    { slug: 'spiti-valley-travel-guide', title: 'Spiti Valley travel guide' },
+    { slug: 'manali-me-ghumne-ki-jagah', title: 'Manali me ghumne ki jagah' },
+  ],
+};
+const DEFAULT_GUIDES = [
+  { slug: 'is-india-safe-for-tourists', title: 'Is India safe for tourists?' },
+  { slug: 'private-car-with-driver-india', title: 'Private car with driver in India' },
+  { slug: 'best-time-to-visit-india', title: 'Best time to visit India' },
+];
 
 const thumb = (url: string, w = 240) => url.replace(/w=\d+/, `w=${w}`);
 const shortDuration = (d: string) => d.replace(/\s*\(.*\)/, '');
@@ -59,7 +101,16 @@ export const TourDetailPage: React.FC = () => {
     (t) => t.id !== tour.id && (t.category === tour.category || t.category === 'golden-triangle')
   )
     .sort((a, b) => Number(b.category === tour.category) - Number(a.category === tour.category))
-    .slice(0, 3);
+    .concat(TOUR_PACKAGES.filter((t) => t.id !== tour.id && t.category !== tour.category && t.category !== 'golden-triangle'))
+    .slice(0, 8);
+  const guides = GUIDES_BY_CATEGORY[tour.category] ?? DEFAULT_GUIDES;
+  const navItems = [
+    { id: 'photos', label: 'Photos' },
+    { id: 'overview', label: 'Overview' },
+    { id: 'itinerary', label: 'Itinerary' },
+    { id: 'inclusions', label: 'Inclusions' },
+    ...(tour.faq?.length ? [{ id: 'faq', label: 'FAQ' }] : []),
+  ];
 
   const tourUrl = `${SITE_URL}/tour/${tour.id}`;
   const hasOwnVideo = Boolean(tour.videoUrl);
@@ -131,13 +182,15 @@ export const TourDetailPage: React.FC = () => {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(tourLd) }} />
 
       {/* Hero: title, route and key facts over the tour's own photo */}
-      <section className="relative isolate overflow-hidden bg-[#24061A] text-white">
-        <img
-          src={tour.heroImage}
-          alt={tour.title}
-          fetchPriority="high"
-          className="rh-photo absolute inset-0 -z-10 h-full w-full object-cover"
-        />
+      <section data-anim="hero-parallax" className="relative isolate overflow-hidden bg-[#24061A] text-white">
+        <div data-hero-media className="absolute -top-[7%] left-0 -z-10 h-[115%] w-full">
+          <img
+            src={tour.heroImage}
+            alt={tour.title}
+            fetchPriority="high"
+            className="rh-photo h-full w-full object-cover"
+          />
+        </div>
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(36,6,26,0.95)_0%,rgba(74,14,53,0.85)_50%,rgba(74,14,53,0.35)_100%)]" />
 
         <div className="mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-6 md:pb-20 lg:px-8">
@@ -167,7 +220,7 @@ export const TourDetailPage: React.FC = () => {
 
           <div className="mt-10 max-w-3xl md:mt-14">
             <h1 className="rh-line font-serif text-4xl font-semibold leading-[1.05] md:text-5xl lg:text-6xl" style={{ '--i': 0 } as React.CSSProperties}>
-              {tour.title}
+              {TOUR_SEO[tour.id]?.h1 ?? tour.title}
             </h1>
             <p className="rh-line mt-5 max-w-2xl text-lg leading-relaxed text-white/85" style={{ '--i': 1 } as React.CSSProperties}>
               {tour.tagline}
@@ -218,13 +271,15 @@ export const TourDetailPage: React.FC = () => {
         </div>
       </section>
 
+      <TourSectionNav items={navItems} />
+
       {/* Main column + sticky enquiry sidebar */}
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
           <div className="min-w-0 space-y-16 md:space-y-20">
             {/* Gallery: one large photo, the rest as tiles. Each opens full size. */}
-            <section aria-label={`${tour.title} photos`}>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:grid-rows-2 sm:gap-3">
+            <section id="photos" aria-label={`${tour.title} photos`} className="scroll-mt-40">
+              <div data-anim="stagger" className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:grid-rows-2 sm:gap-3">
                 {galleryImages.slice(0, 5).map((src, i) => (
                   <button
                     key={src + i}
@@ -251,7 +306,7 @@ export const TourDetailPage: React.FC = () => {
             </section>
 
             {/* Overview and highlights */}
-            <section aria-labelledby="overview-h">
+            <section id="overview" aria-labelledby="overview-h" className="scroll-mt-40">
               <h2 id="overview-h" className={h2}>Tour Overview &amp; Experience</h2>
               <p className="mt-5 max-w-[68ch] text-lg leading-relaxed text-[#4E3143]">{tour.overview}</p>
 
@@ -264,6 +319,22 @@ export const TourDetailPage: React.FC = () => {
                   </li>
                 ))}
               </ul>
+
+              {tour.itinerary.length > 1 && (
+                <div className="mt-10 rounded-2xl border border-[#EADBDF] bg-white p-6">
+                  <h3 className="font-serif text-2xl font-semibold text-[#4A0E35]">Itinerary at a glance</h3>
+                  <ol data-anim="stagger" className="mt-4 grid gap-x-8 sm:grid-cols-2">
+                    {tour.itinerary.map((d) => (
+                      <li key={d.day}>
+                        <a href={`#day-${d.day}`} className="group flex items-baseline gap-3 border-b border-[#F0E4E9] py-2.5 text-[15px]">
+                          <span className="w-14 shrink-0 font-semibold text-[#A53A0C]">Day {d.day}</span>
+                          <span className="min-w-0 text-[#4E3143] group-hover:text-[#4A0E35] group-hover:underline">{d.title}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
 
               {hasOwnVideo && (
                 <button
@@ -290,7 +361,7 @@ export const TourDetailPage: React.FC = () => {
             </section>
 
             {/* Day-by-day itinerary: a real sequence, so a numbered timeline */}
-            <section aria-labelledby="itinerary-h">
+            <section id="itinerary" aria-labelledby="itinerary-h" className="scroll-mt-40">
               <h2 id="itinerary-h" className={h2}>Day-by-Day Detailed Itinerary &amp; Attractions</h2>
               <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#5C4452]">
                 {tour.itinerary.length === 1
@@ -302,7 +373,7 @@ export const TourDetailPage: React.FC = () => {
                 {tour.itinerary.map((item, idx) => {
                   const last = idx === tour.itinerary.length - 1;
                   return (
-                    <li key={item.day} className="relative grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:gap-x-6">
+                    <li key={item.day} id={`day-${item.day}`} data-anim="fade" className="relative scroll-mt-40 grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:gap-x-6">
                       {/* Marker and connecting line */}
                       <div className="relative flex justify-center">
                         <span className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[#4A0E35] font-serif text-lg font-semibold text-white sm:h-14 sm:w-14 sm:text-2xl">
@@ -362,9 +433,9 @@ export const TourDetailPage: React.FC = () => {
             </section>
 
             {/* Inclusions and exclusions */}
-            <section aria-labelledby="inclusions-h">
+            <section id="inclusions" aria-labelledby="inclusions-h" className="scroll-mt-40">
               <h2 id="inclusions-h" className={h2}>What this tour includes</h2>
-              <div className="mt-8 grid gap-10 md:grid-cols-2">
+              <div data-anim="stagger" className="mt-8 grid gap-10 md:grid-cols-2">
                 <div>
                   <h3 className="border-b-2 border-[#4A0E35] pb-3 font-serif text-xl font-semibold text-[#4A0E35]">What’s Included</h3>
                   <ul>
@@ -392,7 +463,7 @@ export const TourDetailPage: React.FC = () => {
 
             {/* FAQ: same text as the FAQPage JSON-LD above */}
             {tour.faq && tour.faq.length > 0 && (
-              <section aria-labelledby="faq-h">
+              <section id="faq" aria-labelledby="faq-h" className="scroll-mt-40">
                 <h2 id="faq-h" className={h2}>{tour.title}: Frequently Asked Questions</h2>
                 <div className="mt-8 divide-y divide-[#EADBDF] border-y border-[#EADBDF]">
                   {tour.faq.map((f, i) => (
@@ -425,8 +496,8 @@ export const TourDetailPage: React.FC = () => {
           </div>
 
           {/* Sticky enquiry */}
-          <aside id="enquire" className="scroll-mt-24">
-            <div className="rounded-2xl border border-[#EADBDF] bg-white p-5 sm:p-6 lg:sticky lg:top-24">
+          <aside id="enquire" className="scroll-mt-40 print:hidden">
+            <div className="rounded-2xl border border-[#EADBDF] bg-white p-5 shadow-[0_24px_60px_-30px_rgba(74,14,53,0.35)] sm:p-6 lg:sticky lg:top-40">
               <dl className="mb-5 grid grid-cols-2 gap-3 border-b border-[#F0E4E9] pb-5 text-[15px]">
                 <div>
                   <dt className="text-sm text-[#735467]">Length</dt>
@@ -451,7 +522,7 @@ export const TourDetailPage: React.FC = () => {
 
       {/* Related tours */}
       {relatedTours.length > 0 && (
-        <section aria-labelledby="related-h" className="border-t border-[#EADBDF] bg-white">
+        <section aria-labelledby="related-h" className="border-t border-[#EADBDF] bg-white print:hidden">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
             <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
               <h2 id="related-h" className={h2}>Related tour packages</h2>
@@ -459,18 +530,24 @@ export const TourDetailPage: React.FC = () => {
                 All tour packages
               </Link>
             </div>
-            <ul className="mt-8 grid gap-x-10 md:grid-cols-3">
-              {relatedTours.map((t) => (
-                <li key={t.id} className="border-b border-[#EADBDF]">
-                  <Link href={`/tour/${t.id}`} className="group flex items-center gap-4 py-4">
-                    <img src={thumb(t.heroImage)} alt="" loading="lazy" className="h-20 w-24 shrink-0 rounded-lg object-cover" />
-                    <span className="min-w-0">
-                      <span className="block font-semibold leading-snug text-[#24131E] group-hover:text-[#A53A0C]">{t.title}</span>
-                      <span className="mt-1 block text-sm text-[#735467]">
-                        {shortDuration(t.duration)} · {t.destinations.slice(0, 3).join(', ')}
-                      </span>
-                    </span>
-                  </Link>
+            <div className="mt-8">
+              <Carousel label="Related tour packages" trackClassName="gap-5">
+                {relatedTours.map((t) => (
+                  <div key={t.id} className="w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-[31%] xl:w-[23.5%]">
+                    <TourCard tour={t} />
+                  </div>
+                ))}
+              </Carousel>
+            </div>
+
+            <h3 className="mt-16 font-serif text-2xl font-semibold text-[#4A0E35]">Read before you go</h3>
+            <ul data-anim="stagger" className="mt-4 grid gap-x-10 md:grid-cols-3">
+              {guides.map((g) => (
+                <li key={g.slug} className="border-b border-[#EADBDF]">
+                  <a href={`/blog/${g.slug}`} className="group flex items-baseline justify-between gap-4 py-4">
+                    <span className="font-semibold leading-snug text-[#24131E] group-hover:text-[#A53A0C]">{g.title}</span>
+                    <span className="shrink-0 text-sm font-semibold text-[#A53A0C]">Guide</span>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -479,7 +556,7 @@ export const TourDetailPage: React.FC = () => {
       )}
 
       {/* Closing request on the plum band */}
-      <section aria-labelledby="plan-h" className="bg-[#4A0E35]">
+      <section aria-labelledby="plan-h" className="bg-[#4A0E35] print:hidden">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8">
           <div className="text-white">
             <h2 id="plan-h" className="font-serif text-3xl font-semibold leading-tight md:text-5xl">

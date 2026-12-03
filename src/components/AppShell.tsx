@@ -7,6 +7,7 @@ import { WhatsAppChatWidget } from './WhatsAppChatWidget';
 import { MobileLeadBar } from './MobileLeadBar';
 import { MultiStepBookingModal } from './MultiStepBookingModal';
 import { PackageDetailModal } from './PackageDetailModal';
+import { MotionRoot } from './motion/MotionRoot';
 import { AppContext, type AppContextValue } from '../lib/app-context';
 import { TOUR_PACKAGES } from '../data/toursData';
 import type { TourPackage, TaxiVehicle } from '../types';
@@ -54,7 +55,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <AppContext.Provider value={value}>
-      <div className="min-h-screen flex flex-col pb-14 md:pb-0 bg-[#FAF7F5] text-[#24131E] font-sans antialiased">
+      <div className="min-h-screen flex flex-col overflow-x-clip pb-14 md:pb-0 bg-[#FAF7F5] text-[#24131E] font-sans antialiased">
+        {/* Smooth scrolling, scroll animations and the scroll progress bar */}
+        <MotionRoot />
+
         {/* Global Brand Header Navbar */}
         <Navbar onOpenBooking={() => value.onOpenBooking()} />
 

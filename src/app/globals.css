@@ -59,10 +59,48 @@ details.rh-faq > summary::-webkit-details-marker { display: none; }
 details.rh-faq .rh-plus { transition: transform 0.3s ease; }
 details.rh-faq[open] .rh-plus { transform: rotate(45deg); }
 
+/* ---- Lenis smooth scroll (GSAP drives the rest; see components/motion/MotionRoot.tsx) ---- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* Ribbon of promises under the hero; pauses on hover so it can be read. */
+@keyframes rh-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.rh-marquee { animation: rh-marquee 38s linear infinite; padding-right: 2.5rem; }
+.rh-marquee:hover { animation-play-state: paused; }
+
+/* Offer headline: a slow light sweep across the gold text, and a drifting glow behind the hero. */
+.rh-shine {
+  background: linear-gradient(100deg, #FFA000 20%, #FFE3A3 40%, #FFA000 60%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: rh-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both, rh-sweep 4.5s ease-in-out 1.2s infinite;
+  animation-delay: calc(var(--i, 0) * 110ms + 80ms), 1.2s;
+}
+@keyframes rh-sweep { 0%, 30% { background-position: 100% 0; } 70%, 100% { background-position: 0 0; } }
+@keyframes rh-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(60px, 40px); } }
+.rh-glow { animation: rh-float 14s ease-in-out infinite; }
+
+/* Header dropdown panels. */
+@keyframes rh-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.rh-drop { animation: rh-drop 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Cards arriving after a filter chip is pressed. */
+@keyframes rh-card-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+.rh-card-in { animation: rh-card-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(min(var(--i, 0), 6) * 60ms); }
+
 @media (prefers-reduced-motion: reduce) {
+  .rh-marquee { animation: none; flex-wrap: wrap; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* "Itinerary PDF" prints the tour page: keep the plan, drop the site chrome and fixed widgets. */
+@media print {
+  header, footer, .fixed, [class*="fixed "] { display: none !important; }
+  main section { break-inside: avoid-page; }
+  body { background: #fff; }
 }

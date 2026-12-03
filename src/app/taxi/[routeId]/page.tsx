@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { TAXI_ROUTES, getTaxiRoute } from '@/data/taxiRoutesData';
+import { TAXI_ROUTE_KEYWORDS } from '@/data/seoData';
 import { buildMetadata } from '@/lib/metadata';
 import { TaxiLandingView } from '@/views/TaxiRoutePage';
 
@@ -24,6 +25,7 @@ export async function generateMetadata({
     description: route.metaDescription,
     path: `/taxi/${route.id}`,
     image: route.heroImage,
+    keywords: TAXI_ROUTE_KEYWORDS[route.id],
   });
 }
 

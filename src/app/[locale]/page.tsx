@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { LOCALE_CONTENT } from '@/data/i18n';
-import { SITE_URL } from '@/data/seoData';
+import { SITE_URL, LOCALE_KEYWORDS } from '@/data/seoData';
 import { buildMetadata } from '@/lib/metadata';
 import { FOREIGN_LOCALES, LOCALE_LABELS, hreflangAlternates, isForeignLocale } from '@/lib/i18n';
 import { LocalizedHomeView } from '@/views/LocalizedPages';
@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: `/${locale}`,
     languages: hreflangAlternates('/', SITE_URL),
     ogLocale: LOCALE_LABELS[locale].og,
+    keywords: LOCALE_KEYWORDS[locale].home,
   });
 }
 

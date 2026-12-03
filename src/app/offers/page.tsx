@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { LeadForm } from '@/components/LeadForm';
 import { OfferInclusions, OfferTile } from '@/components/OfferParts';
 import { OFFERS } from '@/data/offersData';
+import { OfferCountdown } from '@/components/offer/OfferCountdown';
 import { SITE_URL } from '@/data/seoData';
 import { buildMetadata } from '@/lib/metadata';
 
@@ -11,7 +12,10 @@ const TITLE = 'India Tour Offers 2027: New Year 25% Off & Deals | Rangrez';
 const DESCRIPTION =
   'India tour offers from Delhi: 25% off all tours and taxi for New Year 2027, free airport pickup, group and family deals, early-bird savings and honeymoon extras.';
 
-export const metadata: Metadata = buildMetadata({ title: TITLE, description: DESCRIPTION, path: '/offers', image: OFFERS[0].image });
+export const metadata: Metadata = {
+  ...buildMetadata({ title: TITLE, description: DESCRIPTION, path: '/offers', image: OFFERS[0].image }),
+  keywords: ['india tour offers', 'tour package offers from delhi', 'new year tour offer 2027', 'india holiday deals', 'tour offers delhi', 'travel offers india'],
+};
 
 const FAQS = [
   { q: 'How do I claim an offer?', a: 'Mention the offer when you enquire on WhatsApp, by phone or in the enquiry form. We confirm it in writing on your quote.' },
@@ -51,13 +55,11 @@ export default function Page() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
 
       {/* Hero: the lead offer on the left, the enquiry form on the right */}
-      <section className="relative isolate overflow-hidden bg-[#24061A]">
-        <img
-          src={lead.image}
-          alt={lead.imageAlt}
-          fetchPriority="high"
-          className="rh-photo absolute inset-0 -z-10 h-full w-full object-cover"
-        />
+      <section data-anim="hero-parallax" className="relative isolate overflow-hidden bg-[#24061A]">
+        <div data-hero-media className="absolute -top-[7%] left-0 -z-10 h-[115%] w-full">
+          <img src={lead.image} alt={lead.imageAlt} fetchPriority="high" className="rh-photo h-full w-full object-cover" />
+        </div>
+        <div aria-hidden="true" className="rh-glow absolute -left-40 -top-40 -z-10 h-[34rem] w-[34rem] rounded-full bg-[#F05A28]/25 blur-3xl" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(36,6,26,0.94)_0%,rgba(74,14,53,0.84)_45%,rgba(74,14,53,0.35)_100%)]" />
 
         <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-14 pt-10 sm:px-6 md:pt-14 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-8 lg:pb-20">
@@ -68,7 +70,7 @@ export default function Page() {
             <h1 className="rh-line mt-6 max-w-xl font-serif text-4xl font-semibold leading-[1.05] md:text-5xl" style={line(0)}>
               India tour offers from Delhi
             </h1>
-            <p className="rh-line mt-8 font-serif text-[5rem] font-semibold leading-none text-[#FFA000] md:text-[7.5rem]" style={line(1)}>
+            <p className="rh-line rh-shine mt-8 font-serif text-[5rem] font-bold leading-none md:text-[7.5rem]" style={line(1)}>
               25% off
             </p>
             <p className="rh-line mt-3 font-serif text-2xl font-semibold md:text-3xl" style={line(2)}>
@@ -77,6 +79,12 @@ export default function Page() {
             <p className="rh-line mt-3 max-w-xl text-lg leading-relaxed text-white/85" style={line(3)}>
               Book by 31 December 2026 for travel from 20 December 2026 to 15 January 2027.
             </p>
+            {lead.expires && (
+              <div className="rh-line mt-6" style={line(4)}>
+                <p className="mb-2.5 text-[15px] font-semibold text-[#FFB547]">Offer ends in</p>
+                <OfferCountdown expires={lead.expires} />
+              </div>
+            )}
             <Link
               href={`/offers/${lead.id}`}
               className="rh-line mt-6 inline-block text-[15px] font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-[#FFA000]"
@@ -104,7 +112,7 @@ export default function Page() {
           </h2>
           <p className="mt-4 text-lg leading-relaxed text-[#5C4452]">Each offer is confirmed in writing on your quote. Most can be combined.</p>
         </div>
-        <ul className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <ul data-anim="stagger" className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {rest.map((o) => (
             <li key={o.id}>
               <OfferTile offer={o} />

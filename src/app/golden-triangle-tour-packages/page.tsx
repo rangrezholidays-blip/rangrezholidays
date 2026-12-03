@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { LeadForm } from '@/components/LeadForm';
 import { TOUR_PACKAGES } from '@/data/toursData';
-import { SITE_URL } from '@/data/seoData';
+import { SITE_URL, PAGE_KEYWORDS } from '@/data/seoData';
 import { buildMetadata } from '@/lib/metadata';
 
 const PATH = '/golden-triangle-tour-packages';
@@ -14,7 +14,7 @@ const TRIP = 'Golden Triangle (Delhi, Agra, Jaipur)';
 
 const img = (id: string, w = 1000) => `https://images.unsplash.com/photo-${id}?q=80&w=${w}&auto=format&fit=crop`;
 
-export const metadata: Metadata = buildMetadata({ title: TITLE, description: DESCRIPTION, path: PATH, image: img('1564507592333-c60657eea523', 1600) });
+export const metadata: Metadata = buildMetadata({ title: TITLE, description: DESCRIPTION, path: PATH, image: img('1564507592333-c60657eea523', 1600), keywords: PAGE_KEYWORDS.goldenTriangle });
 
 const CITIES = [
   { name: 'Delhi', note: 'Mughal tombs, Old Delhi bazaars, India Gate', src: img('1587474260584-136574528ed5'), alt: 'India Gate in New Delhi at dusk' },

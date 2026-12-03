@@ -4,11 +4,10 @@
     "@type": "TravelAgency",
     "@id": "https://www.rangrezholidays.com/#organization",
     "name": "Rangrez Holidays",
-    "legalName": "Rangrez Holidays Private Tours & Luxury Taxi Fleet",
     "url": "https://www.rangrezholidays.com",
     "logo": "https://www.rangrezholidays.com/brand/logo.png",
     "image": "https://images.unsplash.com/photo-1564507592333-c60657eea523?q=80&w=1200&auto=format&fit=crop",
-    "description": "Premier inbound travel company offering bespoke private tours across Delhi, Agra Taj Mahal, Jaipur, Rajasthan, and Char Dham Uttarakhand, featuring an exclusive verified chauffeur fleet.",
+    "description": "Delhi-based tour operator and chauffeur taxi company offering private tours with a car and driver across Delhi, Agra (Taj Mahal), Jaipur, Rajasthan, Uttarakhand (Char Dham, Rishikesh) and Himachal Pradesh, for international and Indian travellers. Enquiry-only: every trip is quoted to the traveller's dates.",
     "telephone": "+91 85272 21039",
     "email": "contact@rangrezholidays.com",
     "address": {
@@ -51,13 +50,36 @@
       "Uttarakhand",
       "Kedarnath",
       "Himachal Pradesh",
-      "Kashmir",
       "India"
     ],
     "sameAs": [
       "https://www.instagram.com/rangrezholidays",
       "https://www.facebook.com/rangrezholidays",
       "https://twitter.com/rangrezholidays"
+    ],
+    "contactPoint": [
+      {
+        "@type": "ContactPoint",
+        "telephone": "+91-85272-21039",
+        "email": "contact@rangrezholidays.com",
+        "contactType": "customer service",
+        "availableLanguage": [
+          "English",
+          "Hindi"
+        ],
+        "areaServed": [
+          "IN",
+          "GB",
+          "US",
+          "DE",
+          "FR",
+          "ES"
+        ]
+      }
+    ],
+    "knowsLanguage": [
+      "en",
+      "hi"
     ]
   },
   {
@@ -66,14 +88,15 @@
     "@id": "https://www.rangrezholidays.com/#website",
     "url": "https://www.rangrezholidays.com",
     "name": "Rangrez Holidays",
-    "description": "Bespoke India Tour Operator & Chauffeur Fleet Rentals",
+    "description": "Private India tours and taxi service from Delhi with your own car and driver",
     "publisher": {
       "@id": "https://www.rangrezholidays.com/#organization"
     },
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": "https://www.rangrezholidays.com/tours?search={search_term_string}",
-      "query-input": "required name=search_term_string"
-    }
+    "inLanguage": [
+      "en",
+      "de",
+      "fr",
+      "es"
+    ]
   }
 ]
